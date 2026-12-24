@@ -1,0 +1,369 @@
+{
+  "rule": "generator #2 blind loosening ladder, cumulative L1-L6, frozen 2026-12-24 (override, counts only)",
+  "outcome_blind": true,
+  "note": "Counts only; no labels/returns computed during ladder selection. Stop at first rung >= stop_clusters; else accept final rung only if >= floor_clusters.",
+  "floor_clusters": 360,
+  "stop_clusters": 400,
+  "period": {
+    "period_start_utc": "2010-01-01T00:00:00+00:00",
+    "period_end_utc_exclusive": "2025-01-01T00:00:00+00:00"
+  },
+  "window_bars": 48,
+  "rungs": [
+    {
+      "rung": "L0",
+      "config": {
+        "window_start_hour": 6,
+        "window_end_hour": 16,
+        "cooldown_bars": 48,
+        "break_min_atr": 0.1,
+        "break_bar_range_min_atr": 0.8,
+        "outer_fraction": 0.75,
+        "prior_range_max_atr": 3.0,
+        "compression_percentile": 0.2,
+        "spread_atr_max": 0.15
+      },
+      "pairs": {
+        "AUD_USD": {
+          "events_in_period": 23,
+          "events_long": 16,
+          "events_short": 7
+        },
+        "EUR_USD": {
+          "events_in_period": 17,
+          "events_long": 8,
+          "events_short": 9
+        },
+        "GBP_USD": {
+          "events_in_period": 20,
+          "events_long": 9,
+          "events_short": 11
+        }
+      },
+      "events_in_period": 60,
+      "clusters_in_period": 56,
+      "clusters_by_year": {
+        "2010": 9,
+        "2011": 7,
+        "2012": 2,
+        "2013": 4,
+        "2014": 6,
+        "2015": 6,
+        "2016": 2,
+        "2017": 1,
+        "2018": 3,
+        "2019": 2,
+        "2020": 3,
+        "2021": 4,
+        "2022": 2,
+        "2023": 3,
+        "2024": 2
+      },
+      "clusters_by_usd_dir": {
+        "1": 26,
+        "-1": 30
+      },
+      "verdict": {
+        "pass": false,
+        "margin": -304
+      }
+    },
+    {
+      "rung": "L1",
+      "config": {
+        "window_start_hour": 5,
+        "window_end_hour": 20,
+        "cooldown_bars": 24,
+        "break_min_atr": 0.1,
+        "break_bar_range_min_atr": 0.8,
+        "outer_fraction": 0.75,
+        "prior_range_max_atr": 3.0,
+        "compression_percentile": 0.2,
+        "spread_atr_max": 0.15
+      },
+      "pairs": {
+        "AUD_USD": {
+          "events_in_period": 30,
+          "events_long": 20,
+          "events_short": 10
+        },
+        "EUR_USD": {
+          "events_in_period": 22,
+          "events_long": 11,
+          "events_short": 11
+        },
+        "GBP_USD": {
+          "events_in_period": 21,
+          "events_long": 10,
+          "events_short": 11
+        }
+      },
+      "events_in_period": 73,
+      "clusters_in_period": 66,
+      "clusters_by_year": {
+        "2010": 10,
+        "2011": 7,
+        "2012": 3,
+        "2013": 5,
+        "2014": 7,
+        "2015": 9,
+        "2016": 2,
+        "2017": 1,
+        "2018": 4,
+        "2019": 2,
+        "2020": 3,
+        "2021": 4,
+        "2022": 3,
+        "2023": 4,
+        "2024": 2
+      },
+      "clusters_by_usd_dir": {
+        "1": 31,
+        "-1": 35
+      },
+      "verdict": {
+        "pass": false,
+        "margin": -294
+      }
+    },
+    {
+      "rung": "L2",
+      "config": {
+        "window_start_hour": 5,
+        "window_end_hour": 20,
+        "cooldown_bars": 24,
+        "break_min_atr": 0.05,
+        "break_bar_range_min_atr": 0.65,
+        "outer_fraction": 0.6667,
+        "prior_range_max_atr": 3.0,
+        "compression_percentile": 0.2,
+        "spread_atr_max": 0.15
+      },
+      "pairs": {
+        "AUD_USD": {
+          "events_in_period": 36,
+          "events_long": 21,
+          "events_short": 15
+        },
+        "EUR_USD": {
+          "events_in_period": 27,
+          "events_long": 13,
+          "events_short": 14
+        },
+        "GBP_USD": {
+          "events_in_period": 27,
+          "events_long": 12,
+          "events_short": 15
+        }
+      },
+      "events_in_period": 90,
+      "clusters_in_period": 84,
+      "clusters_by_year": {
+        "2010": 13,
+        "2011": 7,
+        "2012": 6,
+        "2013": 7,
+        "2014": 7,
+        "2015": 10,
+        "2016": 3,
+        "2017": 1,
+        "2018": 5,
+        "2019": 3,
+        "2020": 4,
+        "2021": 5,
+        "2022": 3,
+        "2023": 6,
+        "2024": 4
+      },
+      "clusters_by_usd_dir": {
+        "1": 43,
+        "-1": 41
+      },
+      "verdict": {
+        "pass": false,
+        "margin": -276
+      }
+    },
+    {
+      "rung": "L3",
+      "config": {
+        "window_start_hour": 5,
+        "window_end_hour": 20,
+        "cooldown_bars": 24,
+        "break_min_atr": 0.05,
+        "break_bar_range_min_atr": 0.65,
+        "outer_fraction": 0.6667,
+        "prior_range_max_atr": 3.5,
+        "compression_percentile": 0.2,
+        "spread_atr_max": 0.15
+      },
+      "pairs": {
+        "AUD_USD": {
+          "events_in_period": 120,
+          "events_long": 69,
+          "events_short": 51
+        },
+        "EUR_USD": {
+          "events_in_period": 75,
+          "events_long": 40,
+          "events_short": 35
+        },
+        "GBP_USD": {
+          "events_in_period": 96,
+          "events_long": 43,
+          "events_short": 53
+        }
+      },
+      "events_in_period": 291,
+      "clusters_in_period": 245,
+      "clusters_by_year": {
+        "2010": 25,
+        "2011": 14,
+        "2012": 23,
+        "2013": 22,
+        "2014": 15,
+        "2015": 19,
+        "2016": 13,
+        "2017": 14,
+        "2018": 20,
+        "2019": 13,
+        "2020": 17,
+        "2021": 17,
+        "2022": 12,
+        "2023": 17,
+        "2024": 4
+      },
+      "clusters_by_usd_dir": {
+        "1": 120,
+        "-1": 125
+      },
+      "verdict": {
+        "pass": false,
+        "margin": -115
+      }
+    },
+    {
+      "rung": "L4",
+      "config": {
+        "window_start_hour": 5,
+        "window_end_hour": 20,
+        "cooldown_bars": 24,
+        "break_min_atr": 0.05,
+        "break_bar_range_min_atr": 0.65,
+        "outer_fraction": 0.6667,
+        "prior_range_max_atr": 3.5,
+        "compression_percentile": 0.3,
+        "spread_atr_max": 0.15
+      },
+      "pairs": {
+        "AUD_USD": {
+          "events_in_period": 157,
+          "events_long": 86,
+          "events_short": 71
+        },
+        "EUR_USD": {
+          "events_in_period": 136,
+          "events_long": 72,
+          "events_short": 64
+        },
+        "GBP_USD": {
+          "events_in_period": 155,
+          "events_long": 71,
+          "events_short": 84
+        }
+      },
+      "events_in_period": 448,
+      "clusters_in_period": 355,
+      "clusters_by_year": {
+        "2010": 27,
+        "2011": 21,
+        "2012": 30,
+        "2013": 28,
+        "2014": 19,
+        "2015": 23,
+        "2016": 23,
+        "2017": 30,
+        "2018": 29,
+        "2019": 24,
+        "2020": 21,
+        "2021": 24,
+        "2022": 21,
+        "2023": 27,
+        "2024": 8
+      },
+      "clusters_by_usd_dir": {
+        "1": 174,
+        "-1": 181
+      },
+      "verdict": {
+        "pass": false,
+        "margin": -5
+      }
+    },
+    {
+      "rung": "L5",
+      "config": {
+        "window_start_hour": 5,
+        "window_end_hour": 20,
+        "cooldown_bars": 24,
+        "break_min_atr": 0.05,
+        "break_bar_range_min_atr": 0.65,
+        "outer_fraction": 0.6667,
+        "prior_range_max_atr": 4.0,
+        "compression_percentile": 0.35,
+        "spread_atr_max": 0.15
+      },
+      "pairs": {
+        "AUD_USD": {
+          "events_in_period": 303,
+          "events_long": 154,
+          "events_short": 149
+        },
+        "EUR_USD": {
+          "events_in_period": 267,
+          "events_long": 132,
+          "events_short": 135
+        },
+        "GBP_USD": {
+          "events_in_period": 296,
+          "events_long": 137,
+          "events_short": 159
+        }
+      },
+      "events_in_period": 866,
+      "clusters_in_period": 597,
+      "clusters_by_year": {
+        "2010": 42,
+        "2011": 40,
+        "2012": 50,
+        "2013": 40,
+        "2014": 28,
+        "2015": 42,
+        "2016": 46,
+        "2017": 50,
+        "2018": 48,
+        "2019": 32,
+        "2020": 40,
+        "2021": 39,
+        "2022": 38,
+        "2023": 45,
+        "2024": 17
+      },
+      "clusters_by_usd_dir": {
+        "1": 307,
+        "-1": 290
+      },
+      "verdict": {
+        "pass": true,
+        "margin": 237
+      }
+    }
+  ],
+  "selected_rung": "L5",
+  "accepted": true,
+  "verdict": {
+    "pass": true,
+    "margin": 237
+  },
+  "hard_kill_note": "HARD KILL: clusters < 360, taken < 200, or pooled 2x-cost endpoint <= 0 -> generator #2 discarded, project stops, no candidate #3 on the same data. Any threshold tweak after seeing results violates the override terms. Ladder selection is counts-only: stop at first rung >= 400 clusters, else accept final rung only if >= 360."
+}
