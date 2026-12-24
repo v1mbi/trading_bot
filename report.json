@@ -1,0 +1,80 @@
+{
+  "data": {
+    "m1_bars": 6108018,
+    "first_bar_utc": "2010-01-03T17:53:00+00:00",
+    "last_bar_utc": "2026-11-09T03:19:00+00:00",
+    "resampled_1h_bars": 106396,
+    "eligible_1h_bars": 100158,
+    "ineligible_1h_bars": 6238
+  },
+  "assumptions": {
+    "pair": "EUR_USD",
+    "price_type": "mid (OANDA price=M), volume=tick count",
+    "assumed_spread_pips": 0.8,
+    "barriers_atr": {
+      "target": 2.0,
+      "stop": 1.0
+    },
+    "timeout_trading_hours": 48,
+    "min_1h_coverage": 0.8
+  },
+  "outcome_blind": {
+    "eligible_1h_bars": 100158,
+    "indicator_ready_bars": 99959,
+    "trend_pass_bars": 58559,
+    "pullback_pass_bars": 2,
+    "setups_armed": 2,
+    "setups_expired_or_invalidated": 1,
+    "events": 1,
+    "events_long": 1,
+    "events_short": 0,
+    "events_by_year": {
+      "2019": 1
+    }
+  },
+  "labels": {
+    "labelled": 1,
+    "censored": 0
+  },
+  "baselines": {
+    "rule_alone": {
+      "count": 1,
+      "outcomes": {
+        "stop": 1
+      },
+      "target_rate": 0.0,
+      "mean_net_r_1x": -1.0,
+      "mean_net_r_2x": -1.0678,
+      "total_net_r_1x": -1.0,
+      "total_net_r_2x": -1.07
+    },
+    "always_long_same_events": {
+      "count": 1,
+      "outcomes": {
+        "stop": 1
+      },
+      "target_rate": 0.0,
+      "mean_net_r_1x": -1.0,
+      "mean_net_r_2x": -1.0678,
+      "total_net_r_1x": -1.0,
+      "total_net_r_2x": -1.07
+    },
+    "always_short_same_events": {
+      "count": 1,
+      "outcomes": {
+        "stop": 1
+      },
+      "target_rate": 0.0,
+      "mean_net_r_1x": -1.0,
+      "mean_net_r_2x": -1.0678,
+      "total_net_r_1x": -1.0,
+      "total_net_r_2x": -1.07
+    },
+    "no_trade": {
+      "count": 1,
+      "mean_net_r_1x": 0.0,
+      "mean_net_r_2x": 0.0
+    }
+  },
+  "note": "Research labels on mid prices with assumed spread; not executable outcomes or investment advice. Gate 0B minimum-event checks and fold structure are applied on top of these outcome-blind counts."
+}

@@ -1,0 +1,161 @@
+[
+  {
+    "file": "AUD_USD_M1_2010_to_present.csv",
+    "bytes": 383156252,
+    "sha256": "6dca82f0015b40bd2140a0cf583b20a961859ff1d1f35dff9f0261804efcadff",
+    "format": "single-series M1 OHLC, UTC, volume=tick_count (assumed)",
+    "header": "time,open,high,low,close,volume",
+    "header_matches_expected": true,
+    "rows": 5895018,
+    "bad_rows": 0,
+    "first_ts": "2010-01-03T18:02:00.000000000Z",
+    "last_ts": "2026-11-09T03:44:00.000000000Z",
+    "rows_per_year": {
+      "2010": 356786,
+      "2011": 362118,
+      "2012": 350010,
+      "2013": 370688,
+      "2014": 347139,
+      "2015": 341659,
+      "2016": 341031,
+      "2017": 317089,
+      "2018": 333219,
+      "2019": 299629,
+      "2020": 344990,
+      "2021": 344943,
+      "2022": 365378,
+      "2023": 367563,
+      "2024": 368026,
+      "2025": 369381,
+      "2026": 315369
+    },
+    "duplicates": 0,
+    "out_of_order": 0,
+    "invalid_ohlc": 0,
+    "flat_bars": 330023,
+    "flat_share": 0.056,
+    "tick_count": {
+      "mean": 26.9,
+      "max": 2769,
+      "zero_share": 0.0,
+      "one_share": 0.049
+    },
+    "close_range": [
+      0.5517,
+      1.10798
+    ],
+    "gaps": {
+      "over_1m": 257320,
+      "over_60m": 1765,
+      "over_48h": 695,
+      "max_gap_minutes": 4501,
+      "max_gap_ends_at": "2015-12-27T22:00:00.000000000Z"
+    }
+  },
+  {
+    "file": "EUR_USD_M1_2010_to_present.csv",
+    "bytes": 398974818,
+    "sha256": "6cb9cef2d843b96ac8d52d6aa0f1e60c735f1b6aba9014857eb687362d3c2bf0",
+    "format": "single-series M1 OHLC, UTC, volume=tick_count (assumed)",
+    "header": "time,open,high,low,close,volume",
+    "header_matches_expected": true,
+    "rows": 6108018,
+    "bad_rows": 0,
+    "first_ts": "2010-01-03T17:53:00.000000000Z",
+    "last_ts": "2026-11-09T03:19:00.000000000Z",
+    "rows_per_year": {
+      "2010": 370613,
+      "2011": 373578,
+      "2012": 364946,
+      "2013": 370946,
+      "2014": 353454,
+      "2015": 353080,
+      "2016": 353010,
+      "2017": 353717,
+      "2018": 359814,
+      "2019": 334841,
+      "2020": 362762,
+      "2021": 362338,
+      "2022": 368214,
+      "2023": 368660,
+      "2024": 370853,
+      "2025": 370613,
+      "2026": 316579
+    },
+    "duplicates": 0,
+    "out_of_order": 0,
+    "invalid_ohlc": 0,
+    "flat_bars": 168939,
+    "flat_share": 0.0277,
+    "tick_count": {
+      "mean": 53.23,
+      "max": 3917,
+      "zero_share": 0.0,
+      "one_share": 0.0223
+    },
+    "close_range": [
+      0.95385,
+      1.49369
+    ],
+    "gaps": {
+      "over_1m": 135523,
+      "over_60m": 1769,
+      "over_48h": 694,
+      "max_gap_minutes": 4501,
+      "max_gap_ends_at": "2015-12-27T22:00:00.000000000Z"
+    }
+  },
+  {
+    "file": "GBP_USD_M1_2010_to_present.csv",
+    "bytes": 391472396,
+    "sha256": "9058ef4a9ace901646e654ea0f49af6d41b42ade11257fa9095ca6dba2aba3de",
+    "format": "single-series M1 OHLC, UTC, volume=tick_count (assumed)",
+    "header": "time,open,high,low,close,volume",
+    "header_matches_expected": true,
+    "rows": 5996379,
+    "bad_rows": 0,
+    "first_ts": "2010-01-03T18:13:00.000000000Z",
+    "last_ts": "2026-11-09T02:45:00.000000000Z",
+    "rows_per_year": {
+      "2010": 355304,
+      "2011": 355069,
+      "2012": 328823,
+      "2013": 370973,
+      "2014": 349766,
+      "2015": 340003,
+      "2016": 348338,
+      "2017": 353265,
+      "2018": 360782,
+      "2019": 327236,
+      "2020": 358778,
+      "2021": 353680,
+      "2022": 366356,
+      "2023": 369087,
+      "2024": 371499,
+      "2025": 370555,
+      "2026": 316865
+    },
+    "duplicates": 0,
+    "out_of_order": 0,
+    "invalid_ohlc": 0,
+    "flat_bars": 223491,
+    "flat_share": 0.0373,
+    "tick_count": {
+      "mean": 58.03,
+      "max": 11949,
+      "zero_share": 0.0,
+      "one_share": 0.0304
+    },
+    "close_range": [
+      1.03711,
+      1.71878
+    ],
+    "gaps": {
+      "over_1m": 192865,
+      "over_60m": 1736,
+      "over_48h": 692,
+      "max_gap_minutes": 4501,
+      "max_gap_ends_at": "2015-12-27T22:00:00.000000000Z"
+    }
+  }
+]
