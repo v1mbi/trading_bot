@@ -2,3 +2,4 @@
 config.py
 spread_calibration.checkpoint.json
 spread_calibration.checkpoint.json
+*_M1_2010_to_2024.csv
