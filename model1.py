@@ -609,7 +609,9 @@ SESSIONS = ("tokyo", "london", "new_york", "rollover",
             "sunday_open_friday_close")
 CLASSES = ("target", "stop", "timeout")
 TEST_YEARS = tuple(range(2016, 2025))  # 9 expanding folds
-THRESHOLD_GRID = tuple(round(-0.20 + 0.05 * i, 2) for i in range(17))
+# Trial 2 (pre-registered 2026-12-24): threshold floor at 0 - never take
+# a trade the model prices negative. Counts against trial budget 20.
+THRESHOLD_GRID = tuple(round(0.05 * i, 2) for i in range(13))
 MIN_TAKEN = 200
 SEED = 42
 
@@ -933,7 +935,7 @@ def build_report(pair_inputs, model_factory=make_model) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("csvs", nargs="+")
-    parser.add_argument("--out", default="model1_report.json")
+    parser.add_argument("--out", default="model1_report_trial2.json")
     args = parser.parse_args(argv)
     model, _name = make_model()
     if model is None:
