@@ -1,6 +1,6 @@
-# Forex Swing Forecasting ML Project Plan (updated, 68 pages)
+# Forex Swing Forecasting ML Project Plan (updated, 71 pages)
 
-Text edition of the 68-page PDF plan, revised 24 December 2026 after the 100-agent revision (50 edits, Appendix B log): both models train on iyeni's local 2010-to-present 1-minute single-series CSVs (gitignored), assumed-spread costs, Model 2 neural volatility weighting in section 22. The PDF is the formatted original.
+Text edition of the 71-page PDF plan, revised 24 December 2026: 100-agent revision (50 edits, Appendix B) plus frozen trend-pullback pseudocode (section 7A). Both models train on iyeni's local 2010-to-present 1-minute single-series CSVs (gitignored), assumed-spread costs, Model 2 neural volatility weighting in section 22. The PDF is the formatted original.
 
 RESEARCH PLAN · REVISED EDITION · 24 DECEMBER 2026
 
@@ -19,7 +19,7 @@ revised by a 100-agent, ten-panel review: fifty adjudicated edits (Appendix B)
    Pairs: AUD/USD · EUR/USD · GBP/USD                  Decision bars: 1H primary, 4H challenger      Base layer: 1-
    minute single OHLC series (no bid/ask), 2010 to present, local CSVs
    Barriers: +2.0×ATR target / −1.0×ATR stop / 48 trading hours               Primary metric: net expectancy in R
-   after conservative costs
+   after conservative costs       Primary rule: trend-pullback pseudocode FROZEN 2026-12-24 (§7A)
 
 
 
@@ -48,7 +48,7 @@ passes.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                           1 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                           1 / 71
 Contents
 1        What changed in this revision
 2        Conflicts reconciled
@@ -60,7 +60,8 @@ Forex Swing Forecasting ML Project Plan — Updated · research/education only  
 6        Data: iyeni's 1-minute single-series CSVs, 2010 to present
 6A       Data contract and blocking audit gate
 7        Labelling: triple barriers on a single price series, assumed-spread costs
-7A       Frozen executable signal and labelling contract
+7A       Frozen executable signal and labelling contract — trend-pullback pseudocode FROZEN 2026-12-24 (§7A.1-
+         7A.3)
 8        Features
 9        Models: baseline ladder, LightGBM champion, Kronos challenger
 9A-9B      Feature dictionary; baselines, calibration and abstention
@@ -90,14 +91,13 @@ B        Appendix B: revision log - all fifty edits mapped
      How to read this plan: §1–§5 state what will be built and why. §6–§13 are the implementable
      specification. §14 keeps the original mathematics, with advanced methods phase-gated. §17–§19
      preserve the debate, improvement and research record so completeness can be checked. §20–§21 list
-     every default still needing a decision. §22 specifies Model 2 and its gates. Amendment sections (2A-
-     22A) from the 100-agent revision govern where they differ from earlier text; Appendix B maps all fifty
-     edits.
+     every default still needing a decision; the primary rule is frozen in §7A (2026-12-24). §22 specifies
+     Model 2 and its gates. Amendment sections (2A-22A) from the 100-agent revision govern where they
+     differ from earlier text; Appendix B maps all fifty edits.
 
 
 
-
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                             2 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                2 / 71
 1. What changed in this revision
 The original plan proposed forecasting major directional swings on 1H/4H candles for AUD/USD, EUR/USD
 and GBP/USD, with frozen Kronos embeddings feeding a regularised LightGBM or linear head, triple-
@@ -144,7 +144,7 @@ first, a calibrated tabular model is the champion, and Kronos must earn its plac
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                     3 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                     3 / 71
 Five bodies of work were folded in. First, Amendment A-09 moved the project onto 1-minute base data and,
 after a three-agent debate, added fifty improvements, a sourced research addendum, an exact split
 specification and a small-details review. Second, an independent test of zero-shot Kronos on EUR/USD H1
@@ -167,7 +167,7 @@ govern wherever an earlier section of the original plan says otherwise.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                              4 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                              4 / 71
  Conflict                 Ruling in this revision
 
  Kronos: core             Shadow challenger. Kronos features may not influence model selection until they beat the no-
@@ -213,7 +213,7 @@ Forex Swing Forecasting ML Project Plan — Updated · research/education only  
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                              5 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                              5 / 71
 2A. The 24 December 100-agent revision: what changed
 One hundred agents in ten panels reviewed this plan; each chair adjudicated exactly five edits, fifty in total.
 This edition applies them as consolidated amendments (sections 2A, 5A, 6A, 7A, 9A-9B, 11A, 12A, 13A,
@@ -234,6 +234,11 @@ earned on iyeni's data yet.
   +2xATR/-1xATR barriers, 48 trading hours, BER/BP excluded until defined, seed 42, New York 17:00
   anchor - as do the confirmed Model 2 defaults in section 22.2 (grid, clip, expiry, fill hurdle, risk cap, Stage
   A/B/C). Checklist items 2-5 and 16 are therefore resolved for version 1; 21A records this.
+- Frozen primary rule (24 December 2026): iyeni confirmed freezing the exact trend-pullback
+  pseudocode into §7A.1-7A.3 — inputs, trend state, pullback setup, trigger, invalidation, entry/barriers,
+  portfolio gates, meta-model interface and parameter register. Every numeric parameter is pre-registered;
+  changing any of them after seeing fold results counts as a trial in the ledger. Checklist item 4 (primary
+  side rule) is therefore resolved.
 - Tensions recorded, not silently applied: three panels proposed deferring Model 2 and Kronos to a
   non-binding appendix. That would overturn confirmed design, so instead their build and promotion are
   gated behind Model 1 evidence (5A) while section 22 stays binding. The neural panel's tighter grid
@@ -247,7 +252,7 @@ earned on iyeni's data yet.
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                                 6 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                                 6 / 71
 3. Verdict: a selective abstention system
 The 100-agent debate reached a blunt consensus, and this plan adopts it: the best bot is not a better
 price forecaster. It is a selective abstention system. Simple, hypothesis-first trade candidates — mainly
@@ -297,7 +302,7 @@ never ranks models here.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                               7 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                               7 / 71
 Metrics, in priority order
 
  Priority       Metric                                 Role
@@ -352,7 +357,7 @@ Ranked strategy stack (100-agent synthesis)
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                  8 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                  8 / 71
 5A. Scope freeze and gated build order
 Version 1 is built as a vertical slice, one gate at a time. No gate starts until the prior gate's exit evidence is
 signed off in the decision log (16A). This sequences the work; it does not delete any accepted component.
@@ -393,7 +398,7 @@ signed off in the decision log (16A). This sequences the work; it does not delet
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                                                   9 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                                                   9 / 71
   6. Kronos challenger arm. Identical splits, calibration, abstention and costs; promoted only under the
      §10 gate. No fine-tuning before it passes.
   7. Later, only if the core survives: a wider FX universe (10–20 pairs) for cross-sectional/carry/value
@@ -430,7 +435,7 @@ Architecture the panels agreed on
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                             10 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                             10 / 71
 Decision: train both models on iyeni's files
 The training data for both Model 1 and Model 2 is fixed: iyeni's three local files
 AUD_USD_M1_2010_to_present.csv (about 365 MB), EUR_USD_M1_2010_to_present.csv (about 380
@@ -482,7 +487,7 @@ Model 1 candidate events (Model 2).
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                            11 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                            11 / 71
 Why 1-minute, and its limits
 • Barrier resolution: 1-minute high/low resolves most first-touch ordering that would be ambiguous inside
   1H/4H candles.
@@ -533,7 +538,7 @@ bars: a decision at time t may use only bars fully closed by t. Resampling ancho
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                           12 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                           12 / 71
 Resampling rules for sparse minutes
 • Missing minute = no bar. Prices are never forward-filled to create a tradable minute. A gap is
   information (illiquidity or feed absence), not a flat price.
@@ -580,7 +585,7 @@ split boundaries frozen (§11).
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                              13 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                              13 / 71
 6A. Data contract and blocking audit gate
 No fold boundary, feature, label or training run exists until this gate passes. The pipeline fails loudly on
 audit errors; a failed partition is quarantined with reason codes, never silently repaired.
@@ -619,7 +624,7 @@ audit errors; a failed partition is quarantined with reason codes, never silentl
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                              14 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                              14 / 71
   2. Weekend, holiday, DST and rollover gaps masked, never forward-filled as tradable bars; sparse
      minutes handled by the resampling rules above.
   3. Flat, duplicated and suspect-spike candles flagged, with counts by pair and year; suspect bars
@@ -647,19 +652,18 @@ costs
 
 Event generation
 Candidates come from a hypothesis-first primary rule, not from every bar. The debate synthesis puts
-transparent trend-pullback candidates first (1H setup with 4H/daily trend agreement); the amendment
-specifies a CUSUM event filter as the sampling mechanism. Either way the specification must be complete
-before training: input series (default completed decision-timeframe log returns), threshold h in volatility
-units, reset rule, cooldown or minimum separation (proposed: at least 4 decision bars per pair), causal side
-assignment, maximum concurrent labels, and target events per pair per year (improvement 7). Event
-counts and class balance by pair, year and session are reported before any model is trained, and tuning h
-counts as a trial.
+transparent trend-pullback candidates first (1H setup with 4H/daily trend agreement), and that rule is now
+frozen as exact pseudocode in §7A.1-7A.3 (FROZEN 2026-12-24): causal inputs, trend state, pullback
+setup, trigger, invalidation, entry/barriers, cooldown and portfolio gates are all specified before training. A
+CUSUM event filter remains only as a counted-trial variant (improvement 7). Event counts and class
+balance by pair, year and session are reported before any model is trained.
 
 Each event contributes one labelled observation with a pre-assigned side, or the task is explicitly three-
 class/competing-risk. Mirrored long/short rows, if ever generated, share an event_group_id, stay in the
-same fold, and are never counted as independent samples (improvement 6). What assigns the side —
-CUSUM direction, a momentum/mean-reversion rule, or a three-class model — is an open decision (§21);
-meta-labelling only makes sense once the primary side rule exists.
+same fold, and are never counted as independent samples (improvement 6). What assigns the side is now
+settled: the frozen trend-pullback pseudocode in §7A.1-7A.3 (FROZEN 2026-12-24) assigns side s, and the
+meta-label target is defined against it. Any CUSUM-direction, momentum/mean-reversion or three-class
+alternative is a variant of the frozen rule and counts as a trial.
 
 Barrier construction and first-touch scan
   1. Compute ATR from completed decision-timeframe bars available at decision time t (proposed default:
@@ -668,7 +672,7 @@ Barrier construction and first-touch scan
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                           15 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                              15 / 71
   2. Anchor barriers to the assumed-spread-adjusted entry price, not an undefined close. Reference
      price is the single series (assumed mid); a long enters at reference + half the assumed spread (§12),
      a short at reference − half. Long: target entry + 2.0×ATR, stop entry − 1.0×ATR. Short: mirrored. If the
@@ -718,14 +722,15 @@ acceptable; use Numba or vectorised chunking.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                               16 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                               16 / 71
 7A. Frozen executable signal and labelling contract
-Before any fold runs, the trend-pullback primary rule is frozen as executable pseudocode in the config
-(16A): trend filter, pullback depth, trigger, invalidation, signal timestamp, next tradable entry, expiry,
-cooldown, one open position per pair, overlap handling, eligible sessions, and the replacement rule when a
-new signal arrives while a 48-hour trade is open (default: blocked by the one-position and portfolio caps,
-counted as rejected). Parameter values are set once, before results; changing them is a trial. The meta-
-label target is undefined until this contract exists.
+FROZEN 2026-12-24. iyeni confirmed freezing the exact trend-pullback pseudocode below (§7A.1-7A.3)
+into this plan. Before any fold runs, that pseudocode is implemented exactly as written in the config (16A):
+trend filter, pullback depth, trigger, invalidation, signal timestamp, next tradable entry, expiry, cooldown, one
+open position per pair, overlap handling, eligible sessions, and the replacement rule when a new signal
+arrives while a 48-hour trade is open (default: blocked by the one-position and portfolio caps, counted as
+rejected). Parameter values are set once, before results; changing them is a trial. The meta-label target is
+defined by this contract.
 
 - Timing: signal only at a completed 1H close; entry at the next tradable M1 price after stated decision
   latency (never the signal close); ATR and barriers frozen at entry; entry anchored to the assumed
@@ -745,10 +750,128 @@ label target is undefined until this contract exists.
   entry and exit, and slippage are part of the label, identical in labelling, backtest, shadow and live code
   through the shared simulator (12A).
 
+  Frozen pseudocode follows: §7A.1 inputs, trend state and pullback setup; §7A.2 trigger, invalidation
+  and entry/barriers; §7A.3 portfolio gates, meta-model interface and parameter register. Status:
+  FROZEN 2026-12-24. Every numeric parameter is a pre-registered default; changing any of them after
+  seeing fold results counts as a trial in the ledger.
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                              17 / 68
+
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                                17 / 71
+7A.1 Frozen pseudocode: inputs, trend state, pullback setup
+
+  Trend-pullback primary rule — exact pseudocode. FROZEN 2026-12-24 (confirmed by iyeni). Every
+  numeric parameter below is a pre-registered default; changing any of them after seeing fold results
+  counts as a trial in the ledger.
+
+
+Inputs (all causal, closed bars only)
+- 1H bars resampled from 1m single series, NY 17:00 anchor, coverage >= 0.8 and fresh final 5 minutes
+  required for eligibility.
+- 4H and daily bars from the same resampling.
+- ATR14 = Wilder ATR(14) on 1H.
+- EMA50_4H, EMA200_1H, RSI14_1H (Wilder).
+
+Trend state (evaluated at each closed 1H bar t)
+
+  trend_4H  = +1 if close_4H > EMA50_4H and EMA50_4H rising over last 6 4H bars
+              -1 if close_4H < EMA50_4H and EMA50_4H falling over last 6 4H bars
+               0 otherwise
+  trend_day = +1 if close_day > EMA50_day
+              -1 if close_day < EMA50_day
+               0 otherwise
+  side s = trend_4H if trend_4H == trend_day and trend_4H != 0 else 0
+  # no signal unless 4H and daily agree
+
+
+
+Pullback setup (long case, s = +1; short mirrored)
+
+  pullback if ALL of:
+    - price retraced toward EMA200_1H: low_t <= EMA200_1H + 0.25*ATR14
+    - RSI14_1H dipped below 45 within the last 6 1H bars
+    - close_t still above EMA200_1H - 0.5*ATR14 (trend not broken)
+    - pullback depth from last 24h swing high between 0.5 and 2.0 x ATR14
+
+
+
+
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                      18 / 71
+7A.2 Frozen pseudocode: trigger, invalidation, entry and barriers
+
+Trigger (signal bar t, decision at close of t)
+
+  trigger_long if pullback armed within last 6 bars AND
+    close_t > high_{t-1} AND close_t > open_t AND
+    RSI14_1H crossing up through 50 is NOT required (recorded as feature)
+
+
+
+Invalidation / expiry
+
+  setup expires if: 6 1H bars pass without trigger,
+    OR close breaks EMA200_1H - 0.5*ATR14 (long),
+    OR trend state flips or goes to 0.
+
+
+
+Entry and barriers (Model 1 baseline geometry)
+
+  entry_time = open of first present 1m bar after close of t
+                (next-1-minute-open latency; 0/1/5 min scenarios tested)
+  entry_price = that 1m open + s * 0.5 * assumed_spread(session)
+                 + s * assumed_slippage
+  take_profit = entry_price + s * 2.0 * ATR14
+  stop_loss    = entry_price - s * 1.0 * ATR14
+  timeout      = 48 trading hours from entry (weekend masked)
+  label: +1 target first, -1 stop first, 0 timeout (net R recorded);
+          same-minute double touch = ambiguous, scored -1R;
+          gap-through stop fills at next present 1m open (worse than -1R);
+          gap-through target capped at +2R.
+
+
+
+  Short case (s = -1) mirrors every inequality and price offset above. Barriers are anchored to the
+  assumed-spread-adjusted entry price, never to the signal close; costs are charged once per round trip
+  through entry/exit prices and explicit charges (§7, §12A).
+
+
+
+
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                        19 / 71
+7A.3 Frozen pseudocode: gates, meta-model interface, parameter
+register
+
+Portfolio / eligibility gates at signal time
+- one open position per pair, max 2 concurrent across pairs
+- 4-bar cooldown per pair after exit or expiry
+- no entry during rollover window (NY 16:55-17:10) or tier-1 news blackout (-30/+15 min)
+- assumed spread at entry <= 2x liquid-hours base for the pair
+- aggregate open stop risk <= 1.0% equity, same-direction USD <= 0.75%
+
+What the meta-model sees
+Every trigger that passes gates is an event, taken or abstained. Model 1 outputs calibrated p and expected
+net R; abstained events score 0 in the comparison against rule-alone. Coverage and trade count floors per
+pair/fold apply before any expectancy claim.
+
+Parameter register (freeze before fold 1)
+
+  EMA50_4H slope window 6; EMA200_1H; pullback touch 0.25 ATR;
+  RSI dip 45 / window 6; depth 0.5-2.0 ATR; setup life 6 bars;
+  barriers +2/-1 ATR14; timeout 48 trading hours; cooldown 4 bars.
+  Variants of any of these = counted trials, inner-fold selection only.
+
+
+
+  Freeze rule. This pseudocode is FROZEN 2026-12-24. Parameter values are set once, before results.
+  Changing any parameter after seeing fold results counts as a trial in the ledger (§11A), and any variant
+  is selected on inner folds only — never on outer-fold or holdout performance.
+
+
+
+
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                           20 / 71
 8. Features
 The v1 tabular feature set is capped and frozen at roughly 30–50 features (improvement 24): multi-horizon
 log returns, ATR percentage, realised and range volatility, candle body/range position, distance from
@@ -791,7 +914,7 @@ remain adjacent. Fractional differentiation is a Phase 2 ablation (§14), not an
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                              18 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                              21 / 71
 Baseline ladder on identical events and folds
 Every candidate is evaluated on the same events, labels, folds, costs and abstention rules (improvement
 17). The ladder, in order: unconditional barrier base rates; momentum and mean-reversion rules;
@@ -840,7 +963,7 @@ pinned together with revision/hash, licence and context length (improvement 27).
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                             19 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                             22 / 71
 9A. Feature dictionary and Model 1 training discipline
 Leakage, train-serve skew and unauditable feature families are specification failures, not modelling
 choices. This page freezes how Model 1 inputs and training are governed.
@@ -866,7 +989,7 @@ choices. This page freezes how Model 1 inputs and training are governed.
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                           20 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                           23 / 71
 9B. Baselines, calibration and abstention: equal coverage or it did
 not happen
 Accuracy and AUC never promote a model. The +2/-1 ATR geometry needs over one-third wins before
@@ -895,7 +1018,7 @@ costs; every claim is net expectancy in R after costs, with coverage and trade c
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                            21 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                            24 / 71
 • Label-relevant forecast features: if sampled paths are used, derive the fraction hitting +2×ATR before
   −1×ATR, timeout frequency, terminal-return and excursion quantiles, and path dispersion. Sample count,
   temperature, top-p and seed policy are pre-registered with Monte Carlo error reported (improvement 30).
@@ -943,7 +1066,7 @@ default. Kronos direction on this exact setup is unproven until it earns its pla
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                           22 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                           25 / 71
 Proposed three-point Kronos gate
 The following gate was proposed with the evidence note and is adopted here as the promotion rule,
 pending explicit confirmation (§21). Before Kronos features may influence any model selection:
@@ -984,7 +1107,7 @@ Recommended structure
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                23 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                26 / 71
 Illustrative calendar for 2010 to late 2026
 
  Stage                     Fit (train)             Calibrate / select threshold        Test
@@ -1039,7 +1162,7 @@ Leakage rules at every boundary
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                               24 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                               27 / 71
 11A. Validation hardening: fold manifest, trial ledger, sealed holdout
 Purged out-of-fold is unauditable without exact dates, boundary rules and a complete record of what was
 tried. This page makes validation mechanical.
@@ -1076,7 +1199,7 @@ tried. This page makes validation mechanical.
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                              25 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                              28 / 71
 Expanding windows are the default for statistical power. A rolling window (for example the most recent 6
 years) is one pre-declared, trial-counted variant; searching many window lengths and reporting the best
 belongs in the trial registry and DSR calculation. CPCV/PBO runs once, on the frozen final configuration, as
@@ -1136,7 +1259,7 @@ One pip = 0.0001 for all three pairs.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                26 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                29 / 71
 How the schedule is charged: the single series is treated as mid (item 18), so a long enters at reference +
 half-spread and exits at reference − half-spread; a short mirrors. The half-spread used is the schedule
 value for that pair, session and state at the minute of entry or exit — so a trade entered in liquid hours and
@@ -1184,7 +1307,7 @@ weekend-gap distribution measured in iyeni's own files during the audit (§19).
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                               27 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                               30 / 71
 12A. One cost ledger, one execution simulator, honest fills
 The single M1 series is provisionally mid until source and price type are confirmed: bid is reconstructed as
 mid minus half the assumed spread, ask as mid plus half. Longs enter at ask and exit at bid, shorts
@@ -1229,7 +1352,7 @@ shared simulator serves labels, backtest, shadow and live.
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                                  28 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                                  31 / 71
 13. Risk and portfolio construction
 AUD/USD, EUR/USD and GBP/USD are largely one correlated USD exposure, not three independent bets.
 Results are therefore simulated at portfolio level with explicit rules for simultaneous positions, no
@@ -1272,7 +1395,7 @@ Stage 2 — Labelling (target y)
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                 29 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                 32 / 71
 • Barriers: long target = entry + 2.0×ATR, stop = entry − 1.0×ATR, vertical expiration at t + T in trading
   time; shorts mirrored. Label +1/−1/0 by first touch, realised net R stored for every class.
 • CUSUM events: S⁺_t = max(0, S⁺_{t−1} + r_t), S⁻_t = min(0, S⁻_{t−1} + r_t); emit when max(S⁺, −S⁻) ≥ h,
@@ -1316,7 +1439,7 @@ ablation (improvement 49).
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                            30 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                            33 / 71
 13A. Portfolio risk budget: one USD book, numeric caps
 AUD/USD, EUR/USD and GBP/USD share the USD leg; aligned entries are one concentrated bet. Per-pair
 limits alone understate correlated loss, so one portfolio budget binds every model. Model 2 and Kronos get
@@ -1359,7 +1482,7 @@ no separate budget; Kronos has no sizing influence.
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                               31 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                               34 / 71
 • Entropy regimes: rolling Shannon/Lempel–Ziv entropy H(X) = −Σ p(x) log₂ p(x); high entropy triggers
   abstention. Deferred behind ablation.
 • Ledoit–Wolf shrinkage: Σ_shrunk = δF + (1−δ)Σ_sample, feeding the §13 USD variance cap.
@@ -1401,7 +1524,7 @@ Genuine disagreements left open (test, do not argue)
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                              32 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                              35 / 71
 Lean stack, decoupled layers
 
  Layer                  Technology                                  Responsibility
@@ -1457,7 +1580,7 @@ Build order (merged)
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                33 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                36 / 71
 15A. Kill, pause and promotion gates: numeric, pre-registered
 Feature milestones are replaced by gates. The primary endpoint freezes before tuning: net expectancy per
 executed trade after costs at 2x spread on purged out-of-fold data, reported with expectancy per
@@ -1480,7 +1603,7 @@ opportunity (11A). Accuracy is diagnostic only; secondary metrics cannot rescue 
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                            34 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                            37 / 71
 16A. Reproducibility, testing and registries
 Honor-system sealing and separate research/live implementations leak during iteration. This page makes
 the honest path the only path the code allows.
@@ -1521,7 +1644,7 @@ the honest path the only path the code allows.
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                              35 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                              38 / 71
   3. Baseline ladder — no-trade, no-change, momentum, mean-reversion, logistic — on identical events,
      folds and costs; hurdle locked.
   4. LightGBM meta-label champion with calibration and abstention gate; portfolio risk layer and
@@ -1568,7 +1691,7 @@ optimisation, undefined BER/BP, trading every bar.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                               36 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                               39 / 71
 4. Data engineering — Chief Data Officer, Trading Firm
 Immutable point-in-time data before model work. Train on iyeni's 2010-onward single-series files for regime
 coverage, weight validation toward recent years, and report with/without pre-2014 and pre-2020 data; the
@@ -1615,7 +1738,7 @@ rates-gated ablation under stressed costs.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                             37 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                             40 / 71
 9. Software and platform — Chief Technology Officer, Algo Trading
 At 1H, no alpha comes from infrastructure or speed; the dominant failure mode is silent divergence — DST
 misalignment, incomplete bars, revised ticks, lookahead, stale feeds, duplicate runs, version drift.
@@ -1663,7 +1786,7 @@ Estimand, labeling, and execution
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                           38 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                           41 / 71
   3. Specify entry timing and latency. A signal from a bar closing at t fills no earlier than the first
        tradable quote after t plus a stated latency assumption (for example, next 1-minute open). Test 0-,
        1-, and 5-minute latency scenarios, including missed/rejected fills; never assume the signal close is a
@@ -1710,16 +1833,16 @@ Validation and statistical rigor
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                             39 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                             42 / 71
  13. Use CPCV/PBO once, as a diagnostic. Run combinatorial purged cross-validation once on the
      frozen final configuration to estimate the out-of-sample performance distribution and probability of
      backtest overfitting. It complements walk-forward plus untouched holdout and is never used for model
      selection.
  14. Keep a complete trial registry for deflated inference. Log every evaluated configuration —
      timeframe, ATR period, multipliers, T , CUSUM threshold, feature set, model, hyperparameters,
-       Kronos checkpoint, abstention threshold — including abandoned ones. Compute DSR from the
-       variance of trial Sharpe ratios with an effective-trials adjustment; pre-register the primary
-       configuration and metric before touching the holdout.
+     Kronos checkpoint, abstention threshold — including abandoned ones. Compute DSR from the
+     variance of trial Sharpe ratios with an effective-trials adjustment; pre-register the primary
+     configuration and metric before touching the holdout.
  15. Add a calibration protocol. Calibrate probabilities (Platt, isotonic, or temperature scaling, chosen by
      event count) on a purged validation slice disjoint from training and test. Report multiclass log-loss,
      Brier score with reliability/resolution decomposition, and reliability by probability decile, pair, and
@@ -1754,7 +1877,7 @@ Forex Swing Forecasting ML Project Plan — Updated · research/education only  
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                            40 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                            43 / 71
 Features, Kronos, and modeling scope
  23. Audit every feature point-in-time; ban undefined BER/BP from the MVP. Each feature needs a
      formula, inputs, units, lookback, availability lag, missing-data rule, and normalization scope. BER and
@@ -1801,7 +1924,7 @@ Forex Swing Forecasting ML Project Plan — Updated · research/education only  
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                             41 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                             44 / 71
 Data engineering and execution realism
  33. Maintain a provenance and licensing manifest. For each raw batch record provider, feed/product,
      broker/liquidity source if known, download date, native timezone, price type, symbol mapping,
@@ -1847,7 +1970,7 @@ Forex Swing Forecasting ML Project Plan — Updated · research/education only  
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                             42 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                             45 / 71
  43. Turn hygiene checks into pass/fail data-quality gates. Gate on completeness vs. expected
      calendar, duplicate rate, flat-bar rate, unexplained-gap length, tick_count distribution, OHLC invariant
      failures, and ambiguous-label rate, by pair/year/session. A failed gate quarantines the partition and
@@ -1869,8 +1992,8 @@ Delivery, governance, and scope control
      pricing.
  46. Pre-declare a sensitivity surface and limit the experiment matrix. Evaluate a small grid over ATR
      multipliers, T , and decision timeframe (one primary plus at most one challenger), report the full net-
-     expectancy surface with intervals, prefer parameter plateaus over isolated peaks, and enter every
-     grid point, timeframe, and checkpoint choice in the trial registry.
+       expectancy surface with intervals, prefer parameter plateaus over isolated peaks, and enter every
+       grid point, timeframe, and checkpoint choice in the trial registry.
  47. Pre-specify non-stationarity and adaptation rules. Compare expanding vs. rolling training and
      optional recency weighting as pre-declared, trial-counted variants. Define drift monitors (feature
      distribution, calibration error, realized vs. predicted barrier rates) and exact retraining/recalibration
@@ -1898,7 +2021,7 @@ Delivery, governance, and scope control
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                             43 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                             46 / 71
 19. Research addendum and sources
 External sources checked 18 December 2026. Where a source is a vendor/commercial audit or a single
 study, its numbers are context to verify on this project’s own data, not settled facts.
@@ -1946,7 +2069,7 @@ Data-source notes for iyeni's files and validation samples
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                            44 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                            47 / 71
 • Weekend gaps are material: one audit of about 1.9M EUR/USD 1-minute bars (2021–2026) reported
   median weekend gap 5.4 pips, about 31% of weekends over 10 pips, 99th percentile above 127 pips.
   Measure the same distribution in iyeni's files back to 2010 during the audit; use in gap-through stress
@@ -1986,7 +2109,7 @@ interpretable. Changing any of them after seeing test results counts as a trial 
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                     45 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                     48 / 71
  Setting                  Proposed default                              Note
 
  Primary decision         1H                                            One challenger only (15m or 4H), pre-registered
@@ -2035,8 +2158,8 @@ Forex Swing Forecasting ML Project Plan — Updated · research/education only  
 
 
 Definitions and conventions still to write down
-• Primary signal / event side: CUSUM direction, momentum/mean-reversion rule, or three-class model
-  (§7).
+• Primary signal / event side: RESOLVED — frozen trend-pullback pseudocode, §7A.1-7A.3 (FROZEN
+  2026-12-24); alternatives are counted-trial variants.
 • Label encoding: +1 target, −1 stop, 0 timeout, plus realised net R for every class.
 • R definition: 1R = initial stop distance in account currency at entry including assumed spread charged;
   state pip value, contract size, account currency and conversion source/time.
@@ -2047,7 +2170,7 @@ Definitions and conventions still to write down
 • BER and BP: undefined; excluded until formulas exist (§2).
 • USD proxy weights: exact formula published; equal-weighted sign-adjusted log returns proposed, DXY-
   style weights a trial-counted variant.
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                  46 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                  49 / 71
 • Session boundaries and calendar source: local open/close, holiday source, half-day treatment.
 • Economic calendar source: provider, timezone, revision policy; scheduled time known in advance,
   surprise only after release, revisions never backfilled.
@@ -2071,51 +2194,55 @@ Hygiene, evaluation and operations details
   trigger (improvement 47) fires. Minimum shadow duration and trade count before any live discussion.
 
 21. Open-decisions checklist
-Items 2-16 and 18-19 below are not decided by this document: each needs an explicit choice recorded in
+Items 6-15 and 18-19 below are not decided by this document: each needs an explicit choice recorded in
 the decision log before the stage that depends on it, and proposed defaults in §20 are starting points, not
-answers. Item 1 (training data) and item 17 (Model 2 defaults) were resolved on 2026-12-22 and are
-recorded as confirmed.
+answers. Item 1 (training data) and item 17 (Model 2 defaults) were resolved on 2026-12-22, items 2-5 and
+16 were resolved for version 1 by the decisions accepted that day (§2A, §21A), and item 4 (primary side
+rule) was frozen as exact pseudocode in §7A.1-7A.3 on 2026-12-24.
 
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                          47 / 68
- #              Decision                                                                             Needed before
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                          50 / 71
+ #             Decision                                                                                  Needed before
 
- 1              Training data CONFIRMED 2026-12-22: iyeni's three local M1 CSVs                      Resolved — audit
- (resolved)     (AUD/EUR/GBP, 2010 to present, single OHLC series, tick-count volume, no             files, then freeze splits
-                bid/ask), used for BOTH models; files local and gitignored, hashed manifest in       (§6, §11)
-                repo; assumed-spread costs per §12
+ 1             Training data CONFIRMED 2026-12-22: iyeni's three local M1 CSVs                           Resolved — audit
+ (resolved)    (AUD/EUR/GBP, 2010 to present, single OHLC series, tick-count volume, no                  files, then freeze
+               bid/ask), used for BOTH models; files local and gitignored, hashed manifest in            splits (§6, §11)
+               repo; assumed-spread costs per §12
 
- 2              Decision timeframe: confirm 1H, and name the single challenger (15m or 4H) if        Feature/label build
-                any
+ 2             Decision timeframe: confirm 1H, and name the single challenger (15m or 4H) if             Feature/label build
+               any
 
- 3              ATR period/estimator and vertical barrier: confirm ATR(14) Wilder and 48 trading     Labelling
-                hours
+ 3             ATR period/estimator and vertical barrier: confirm ATR(14) Wilder and 48 trading          Labelling
+               hours
 
- 4              Primary side rule: CUSUM direction, trend-pullback rule, or three-class model;       Event generation
-                long/short convention
+ 4             Primary side rule FROZEN 2026-12-24: exact trend-pullback pseudocode in                   Resolved —
+ (resolved)    §7A.1-7A.3 (inputs, trend state, pullback setup, trigger, invalidation, entry/barriers,   implement exactly
+               gates, meta-model interface, parameter register); side s from 4H/daily trend              as §7A before fold 1
+               agreement, short mirrored; changing any parameter after seeing fold results
+               counts as a trial
 
- 5              BER and BP: supply formal definitions, or confirm permanent exclusion                Feature freeze
+ 5             BER and BP: supply formal definitions, or confirm permanent exclusion                     Feature freeze
 
- 6              USD proxy formula and weights; session boundaries and holiday calendar               Feature freeze
-                source
+ 6             USD proxy formula and weights; session boundaries and holiday calendar source             Feature freeze
 
- 7              Economic calendar provider and point-in-time/revision policy                         Calendar features
+ 7             Economic calendar provider and point-in-time/revision policy                              Calendar features
 
- 8              Kronos route: embeddings, sampled-forecast features, or both;                        Challenger spike
-                checkpoint/tokenizer pinned
+ 8             Kronos route: embeddings, sampled-forecast features, or both;                             Challenger spike
+               checkpoint/tokenizer pinned
 
- 9              Confirm the three-point Kronos gate (§10) as the promotion rule                      Challenger evaluation
+ 9             Confirm the three-point Kronos gate (§10) as the promotion rule                           Challenger
+                                                                                                         evaluation
 
- 10             Exact split boundaries from the audit of iyeni's files (dates, era coverage, event   After data audit,
-                counts); holdout freeze and access log                                               before first training
-                                                                                                     run
-
-
+ 10            Exact split boundaries from the audit of iyeni's files (dates, era coverage, event        After data audit,
+               counts); holdout freeze and access log                                                    before first training
+                                                                                                         run
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                             48 / 68
+
+
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                51 / 71
  #              Decision                                                                                 Needed before
 
  11             Minimum effective trades per fold/holdout and minimum worthwhile expectancy              Power check
@@ -2148,7 +2275,7 @@ Forex Swing Forecasting ML Project Plan — Updated · research/education only  
                 Stage A/B/C training as specified (§22.9)
 
 
-  Until items 2–6, 10 and 18 are settled and the file audit passes, the honest status of this project is: a
+  Until items 6, 10 and 18 are settled and the file audit passes, the honest status of this project is: a
   complete, internally consistent research specification with no earned performance claim. That is the
   correct starting point — the plan is designed so that the first real numbers, whatever they say, can be
   believed.
@@ -2156,15 +2283,19 @@ Forex Swing Forecasting ML Project Plan — Updated · research/education only  
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                 49 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                 52 / 71
 21A. Evidence gate checklist: blocking versus parked
 This page replaces prose checklists as the enforceable list. Each blocking item is yes or no with a linked
 artifact; no artifact, no pass; unchecked blocking items bar capital. Section 21 remains the open-decisions
 record, updated as follows: items 2-5 and 16 are resolved for version 1 by the decisions accepted 22
-December 2026 (2A), item 1 and item 17 were already confirmed, and the remaining items (6-15, 18-19)
-still need explicit choices before the stage that depends on them.
+December 2026 (2A) — item 4 additionally frozen as exact trend-pullback pseudocode in §7A.1-7A.3 on
+2026-12-24 — item 1 and item 17 were already confirmed, and the remaining items (6-15, 18-19) still need
+explicit choices before the stage that depends on them.
 
  Blocking item                                                                   Artifact
+
+ Frozen trend-pullback pseudocode implemented exactly as §7A.1-7A.3              Config hash + golden-fixture tests
+ (FROZEN 2026-12-24)                                                             (7A, 16A)
 
  Audit manifest signed; splits frozen from it                                    Manifest + fold manifest (6A, 11A)
 
@@ -2196,7 +2327,7 @@ still need explicit choices before the stage that depends on them.
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                                    50 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                                      53 / 71
 22. Model 2: neural volatility weighting and bounded order
 placement
 This chapter adds a second model, Model 2, whose job is execution geometry, not direction. Model 1 (the
@@ -2243,7 +2374,7 @@ and checkpoint selection is always by the hard simulator.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                               51 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                               54 / 71
 • Shadow first, on a real bid/ask feed. Even a clean walk-forward pass earns only shadow trading —
   where observed spreads and fills are finally compared with the assumed schedule — then small-size live
   testing with pre-set drawdown and fill-quality stops (§22.12). This chapter is a research specification; it
@@ -2285,7 +2416,7 @@ a leakage-adjacent source of apparent edge.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                   52 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                                   55 / 71
 22.3 All 50 volatility methods: one registry, four roles
 All 50 methods from the project volatility catalogue enter Model 2 through a single versioned registry. Each
 entry must have, before any training: an exact causal formula, input bars (single-series OHLC resampled
@@ -2321,7 +2452,7 @@ as acceptance gates — and their family weights are still reported. All 50 are 
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                       53 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                       56 / 71
  #        Method (family)                                                                         Role
 
  1        Aggregated Rogers–Satchell, 5m sub-bars (range)                                         S
@@ -2385,7 +2516,7 @@ from capturing the pool — but they are exactly why individual weights are unid
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                            54 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                            57 / 71
  #      Method (family)                                                           Role
 
  26     Hour-of-week deseasonalised Parkinson/GK EWMA, 48h aggregation (regime)   S
@@ -2441,7 +2572,7 @@ Forex Swing Forecasting ML Project Plan — Updated · research/education only  
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only           55 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only           58 / 71
 Microstructure entries 41–45 and spread-aware entries 35/40 use the assumed spread schedule (§12)
 wherever their original definitions referenced observed spread or mid reconstruction; they remain valid
 volatility estimators on the single series, but no entry may claim microstructure information the files do not
@@ -2484,7 +2615,7 @@ ablation, not the default.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                               56 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                               59 / 71
 22.5 Architecture: deliberately small, about 50k parameters
 
                                                                                                                   Output
@@ -2543,7 +2674,7 @@ the 32-dimensional bottleneck. A projection z = W_z h gives a 4-dimensional stat
   veto/kill signal (§22.12), not a detail.
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                            57 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                            60 / 71
 • Collinearity warning — read before interpreting anything. Many of the 50 entries are near-duplicates
   (Parkinson variants, Garman–Klass variants, realised-variance variants). Under collinearity, individual w_i
   are unidentifiable: infinitely many weight vectors give the same sigma_hat, and the one training finds is
@@ -2598,7 +2729,7 @@ type proves not to be mid (item 18), P0 reconstruction changes and labels are re
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                              58 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                              61 / 71
 • Selection with a winner's-curse guard. The action head predicts, for each action, Q = expected
   unconditional net R (unfilled counts as 0, so fill probability is already inside Q and must not be multiplied
   in again) and an auxiliary fill probability used for vetoes and diagnostics. Across the seed ensemble,
@@ -2648,7 +2779,7 @@ conservative wherever 1-minute OHLC cannot prove what happened inside the minute
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                   59 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                   62 / 71
 22.9 Training: supervised first, bounded profit fine-tuning last
 Stage A — supervised pretraining. Auxiliary heads predict triple-barrier success (binary cross-entropy),
 maximum favourable excursion in R, maximum adverse excursion in R, and log realised 48-hour volatility
@@ -2698,7 +2829,7 @@ leak evaluation outcomes into training events that merely start earlier.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                             60 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                             63 / 71
  Control          Rule
 
  Model 1          Purged out-of-fold predictions only. Inside each outer training fold, Model 1 is refit and calibrated on
@@ -2746,7 +2877,7 @@ comparisons, encompassing regression against ATR, and the downstream fixed-label
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                               61 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                               64 / 71
 22.12 Acceptance gates, vetoes and kill criteria
 Cost stress. Primary acceptance is at 2× the assumed spread schedule plus slippage, with 1×/1.5×/3×,
 extra-latency and bid/ask-series price-type sensitivities reported, and the breakeven cost multiple stated.
@@ -2794,7 +2925,7 @@ breached.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                               62 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                               65 / 71
   7. Sealed holdout, once. Only after design, grid, assumed costs and kill rules are frozen. Then shadow
      trading on a real bid/ask feed, comparing observed spreads and fills with the assumed schedule; live
      discussion only after shadow gates pass.
@@ -2849,7 +2980,7 @@ proposed defaults; changing any of them after seeing test results counts as a tr
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                               63 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                               66 / 71
 22A. Model 2 hardening: stacking, grid honesty, shadow gate
 Section 22 stands as confirmed, including all 50 formulas and the delegated defaults. This page adds the
 neural panel's protections around it; Model 2 still earns promotion only behind Gate 4 (5A).
@@ -2900,7 +3031,7 @@ neural panel's protections around it; Model 2 still earns promotion only behind 
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                                64 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                                67 / 71
 Appendix A. Amendments A-01 to A-08, terms and report template
 
 Congressional amendments from the earlier 30-agent review
@@ -2955,7 +3086,7 @@ Key terms
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                                       65 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                                       68 / 71
 Experiment report template
 Every experiment report contains: config hash, data snapshot hash, fold table, raw and effective event
 counts, class/timeout rates, calibration summary, coverage–risk curve, cost-stress table (1×/1.5×/2×/3×
@@ -2966,7 +3097,7 @@ results are archived in full.
 
 
 
-Forex Swing Forecasting ML Project Plan — Updated · research/education only                          66 / 68
+Forex Swing Forecasting ML Project Plan — Updated · research/education only                          69 / 71
 Appendix B. Revision log (1 of 2): Strategy, Model 1 ML, Neural
 Model 2, Data, Costs
 Each of the fifty adjudicated edits, mapped to its disposition. Merged means duplicates across panels were
@@ -3036,7 +3167,7 @@ decision: the decision was kept and the tension recorded (2A).
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                                                         67 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                                                         70 / 71
 Appendix B. Revision log (2 of 2): Validation, Risk, Microstructure,
 Software, Governance
 
@@ -3095,5 +3226,5 @@ Software, Governance
 
 
 
-Forex Swing Forecasting ML Project Plan - Updated - research/education only                                                   68 / 68
+Forex Swing Forecasting ML Project Plan - Updated - research/education only                                                   71 / 71
 
