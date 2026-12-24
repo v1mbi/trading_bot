@@ -1,0 +1,1616 @@
+{
+  "generator": "generator #2: volatility-compression breakout, frozen 2026-12-24",
+  "model": "lightgbm",
+  "period": "2010-2024 labelled; test folds 2016-2024; sealed 2025 excluded",
+  "blind_stage": {
+    "clusters_in_period": 597,
+    "floor_clusters": 360,
+    "pass": true
+  },
+  "ladder_rung": "L5",
+  "ladder_config": {
+    "window_start_hour": 5,
+    "window_end_hour": 20,
+    "cooldown_bars": 24,
+    "break_min_atr": 0.05,
+    "break_bar_range_min_atr": 0.65,
+    "outer_fraction": 0.6667,
+    "prior_range_max_atr": 4.0,
+    "compression_percentile": 0.35,
+    "spread_atr_max": 0.15
+  },
+  "ladder": {
+    "rungs": [
+      {
+        "rung": "L0",
+        "events_in_period": 60,
+        "clusters_in_period": 56
+      },
+      {
+        "rung": "L1",
+        "events_in_period": 73,
+        "clusters_in_period": 66
+      },
+      {
+        "rung": "L2",
+        "events_in_period": 90,
+        "clusters_in_period": 84
+      },
+      {
+        "rung": "L3",
+        "events_in_period": 291,
+        "clusters_in_period": 245
+      },
+      {
+        "rung": "L4",
+        "events_in_period": 448,
+        "clusters_in_period": 355
+      },
+      {
+        "rung": "L5",
+        "events_in_period": 866,
+        "clusters_in_period": 597
+      }
+    ],
+    "selected_rung": "L5",
+    "accepted": true
+  },
+  "features": [
+    "pair_AUD_USD",
+    "pair_EUR_USD",
+    "pair_GBP_USD",
+    "side",
+    "session_tokyo",
+    "session_london",
+    "session_new_york",
+    "session_rollover",
+    "session_sunday_open_friday_close",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "atr_pips",
+    "atr_ratio_50",
+    "close_ema200_atr",
+    "close_ema50_atr",
+    "ema50_ema200_atr",
+    "rsi",
+    "slope_4h_atr",
+    "slope_daily_atr",
+    "dir_4h",
+    "dir_daily",
+    "prior24_range_atr",
+    "atr_percentile_720",
+    "breakout_strength_atr",
+    "tick_count_1h_log",
+    "tick_count_ratio_24",
+    "range_atr",
+    "body_atr",
+    "ret_6_atr",
+    "ret_24_atr",
+    "spread_pips",
+    "spread_atr_ratio",
+    "vol_ratio_6_50"
+  ],
+  "events_labelled": 865,
+  "outcome_mix": {
+    "target": 279,
+    "stop": 586
+  },
+  "pairs": {
+    "AUD_USD": {
+      "events_total": 334,
+      "events_in_period": 303,
+      "excluded_sealed_tail": 0,
+      "censored": 0,
+      "labelled": 303
+    },
+    "EUR_USD": {
+      "events_total": 295,
+      "events_in_period": 267,
+      "excluded_sealed_tail": 1,
+      "censored": 0,
+      "labelled": 266
+    },
+    "GBP_USD": {
+      "events_total": 331,
+      "events_in_period": 296,
+      "excluded_sealed_tail": 0,
+      "censored": 0,
+      "labelled": 296
+    }
+  },
+  "baselines": {
+    "rule_alone": {
+      "pooled": {
+        "count": 865,
+        "outcomes": {
+          "target": 279,
+          "stop": 585,
+          "ambiguous": 1,
+          "timeout": 0
+        },
+        "target_rate": 0.3225,
+        "breakeven_target_rate": 0.3333,
+        "target_rate_minus_breakeven": -0.0108,
+        "mean_net_r_1x": -0.0346,
+        "mean_net_r_2x": -0.1357,
+        "total_net_r_1x": -29.91,
+        "total_net_r_2x": -117.34
+      },
+      "per_pair": {
+        "AUD_USD": {
+          "count": 303,
+          "outcomes": {
+            "target": 84,
+            "stop": 219,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2772,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0561,
+          "mean_net_r_1x": -0.1745,
+          "mean_net_r_2x": -0.2794,
+          "total_net_r_1x": -52.89,
+          "total_net_r_2x": -84.66
+        },
+        "EUR_USD": {
+          "count": 266,
+          "outcomes": {
+            "target": 82,
+            "stop": 184,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3083,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0251,
+          "mean_net_r_1x": -0.0753,
+          "mean_net_r_2x": -0.1724,
+          "total_net_r_1x": -20.02,
+          "total_net_r_2x": -45.87
+        },
+        "GBP_USD": {
+          "count": 296,
+          "outcomes": {
+            "target": 113,
+            "stop": 182,
+            "ambiguous": 1,
+            "timeout": 0
+          },
+          "target_rate": 0.3818,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0484,
+          "mean_net_r_1x": 0.1453,
+          "mean_net_r_2x": 0.0446,
+          "total_net_r_1x": 42.99,
+          "total_net_r_2x": 13.19
+        }
+      },
+      "per_year": {
+        "2010": {
+          "count": 70,
+          "outcomes": {
+            "target": 21,
+            "stop": 49,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0333,
+          "mean_net_r_1x": -0.1002,
+          "mean_net_r_2x": -0.1655,
+          "total_net_r_1x": -7.01,
+          "total_net_r_2x": -11.58
+        },
+        "2011": {
+          "count": 54,
+          "outcomes": {
+            "target": 17,
+            "stop": 37,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3148,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0185,
+          "mean_net_r_1x": -0.0556,
+          "mean_net_r_2x": -0.1217,
+          "total_net_r_1x": -3.0,
+          "total_net_r_2x": -6.57
+        },
+        "2012": {
+          "count": 67,
+          "outcomes": {
+            "target": 23,
+            "stop": 44,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3433,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.01,
+          "mean_net_r_1x": 0.0295,
+          "mean_net_r_2x": -0.0622,
+          "total_net_r_1x": 1.97,
+          "total_net_r_2x": -4.17
+        },
+        "2013": {
+          "count": 66,
+          "outcomes": {
+            "target": 21,
+            "stop": 45,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3182,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0152,
+          "mean_net_r_1x": -0.0732,
+          "mean_net_r_2x": -0.1756,
+          "total_net_r_1x": -4.83,
+          "total_net_r_2x": -11.59
+        },
+        "2014": {
+          "count": 35,
+          "outcomes": {
+            "target": 10,
+            "stop": 25,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2857,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0476,
+          "mean_net_r_1x": -0.1429,
+          "mean_net_r_2x": -0.2619,
+          "total_net_r_1x": -5.0,
+          "total_net_r_2x": -9.17
+        },
+        "2015": {
+          "count": 61,
+          "outcomes": {
+            "target": 19,
+            "stop": 42,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3115,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0219,
+          "mean_net_r_1x": -0.0654,
+          "mean_net_r_2x": -0.1553,
+          "total_net_r_1x": -3.99,
+          "total_net_r_2x": -9.47
+        },
+        "2016": {
+          "count": 70,
+          "outcomes": {
+            "target": 23,
+            "stop": 46,
+            "ambiguous": 1,
+            "timeout": 0
+          },
+          "target_rate": 0.3286,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0048,
+          "mean_net_r_1x": -0.0144,
+          "mean_net_r_2x": -0.1046,
+          "total_net_r_1x": -1.0,
+          "total_net_r_2x": -7.32
+        },
+        "2017": {
+          "count": 71,
+          "outcomes": {
+            "target": 24,
+            "stop": 47,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.338,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0047,
+          "mean_net_r_1x": 0.0134,
+          "mean_net_r_2x": -0.0974,
+          "total_net_r_1x": 0.95,
+          "total_net_r_2x": -6.92
+        },
+        "2018": {
+          "count": 67,
+          "outcomes": {
+            "target": 20,
+            "stop": 47,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2985,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0348,
+          "mean_net_r_1x": -0.1045,
+          "mean_net_r_2x": -0.2175,
+          "total_net_r_1x": -7.0,
+          "total_net_r_2x": -14.57
+        },
+        "2019": {
+          "count": 43,
+          "outcomes": {
+            "target": 16,
+            "stop": 27,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3721,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0388,
+          "mean_net_r_1x": 0.1158,
+          "mean_net_r_2x": -0.016,
+          "total_net_r_1x": 4.98,
+          "total_net_r_2x": -0.69
+        },
+        "2020": {
+          "count": 53,
+          "outcomes": {
+            "target": 24,
+            "stop": 29,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.4528,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.1195,
+          "mean_net_r_1x": 0.3591,
+          "mean_net_r_2x": 0.2611,
+          "total_net_r_1x": 19.03,
+          "total_net_r_2x": 13.84
+        },
+        "2021": {
+          "count": 60,
+          "outcomes": {
+            "target": 20,
+            "stop": 40,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3333,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0,
+          "mean_net_r_1x": 0.0001,
+          "mean_net_r_2x": -0.1253,
+          "total_net_r_1x": 0.01,
+          "total_net_r_2x": -7.52
+        },
+        "2022": {
+          "count": 60,
+          "outcomes": {
+            "target": 14,
+            "stop": 46,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2333,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.1,
+          "mean_net_r_1x": -0.2999,
+          "mean_net_r_2x": -0.3946,
+          "total_net_r_1x": -17.99,
+          "total_net_r_2x": -23.68
+        },
+        "2023": {
+          "count": 64,
+          "outcomes": {
+            "target": 19,
+            "stop": 45,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2969,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0365,
+          "mean_net_r_1x": -0.1098,
+          "mean_net_r_2x": -0.2283,
+          "total_net_r_1x": -7.03,
+          "total_net_r_2x": -14.61
+        },
+        "2024": {
+          "count": 24,
+          "outcomes": {
+            "target": 8,
+            "stop": 16,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3333,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": -0.1385,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": -3.32
+        }
+      },
+      "per_side": {
+        "long": {
+          "count": 422,
+          "outcomes": {
+            "target": 134,
+            "stop": 288,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3175,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0158,
+          "mean_net_r_1x": -0.0474,
+          "mean_net_r_2x": -0.1482,
+          "total_net_r_1x": -20.02,
+          "total_net_r_2x": -62.52
+        },
+        "short": {
+          "count": 443,
+          "outcomes": {
+            "target": 145,
+            "stop": 297,
+            "ambiguous": 1,
+            "timeout": 0
+          },
+          "target_rate": 0.3273,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.006,
+          "mean_net_r_1x": -0.0223,
+          "mean_net_r_2x": -0.1237,
+          "total_net_r_1x": -9.9,
+          "total_net_r_2x": -54.82
+        }
+      },
+      "week_block_bootstrap_net_r_2x": {
+        "weeks": 456,
+        "reps": 2000,
+        "seed": 42,
+        "mean_net_r_2x": -0.1357,
+        "ci95_low": -0.2217,
+        "ci95_high": -0.0439,
+        "share_reps_positive": 0.0015
+      }
+    },
+    "always_long": {
+      "pooled": {
+        "count": 865,
+        "outcomes": {
+          "target": 248,
+          "stop": 616,
+          "ambiguous": 1,
+          "timeout": 0
+        },
+        "target_rate": 0.2867,
+        "breakeven_target_rate": 0.3333,
+        "target_rate_minus_breakeven": -0.0466,
+        "mean_net_r_1x": -0.1451,
+        "mean_net_r_2x": -0.2456,
+        "total_net_r_1x": -125.49,
+        "total_net_r_2x": -212.43
+      },
+      "per_pair": {
+        "AUD_USD": {
+          "count": 303,
+          "outcomes": {
+            "target": 80,
+            "stop": 223,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.264,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0693,
+          "mean_net_r_1x": -0.2063,
+          "mean_net_r_2x": -0.3103,
+          "total_net_r_1x": -62.52,
+          "total_net_r_2x": -94.03
+        },
+        "EUR_USD": {
+          "count": 266,
+          "outcomes": {
+            "target": 74,
+            "stop": 192,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2782,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0551,
+          "mean_net_r_1x": -0.1841,
+          "mean_net_r_2x": -0.2812,
+          "total_net_r_1x": -48.96,
+          "total_net_r_2x": -74.8
+        },
+        "GBP_USD": {
+          "count": 296,
+          "outcomes": {
+            "target": 94,
+            "stop": 201,
+            "ambiguous": 1,
+            "timeout": 0
+          },
+          "target_rate": 0.3176,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0158,
+          "mean_net_r_1x": -0.0473,
+          "mean_net_r_2x": -0.1473,
+          "total_net_r_1x": -14.01,
+          "total_net_r_2x": -43.59
+        }
+      },
+      "per_year": {
+        "2010": {
+          "count": 70,
+          "outcomes": {
+            "target": 25,
+            "stop": 45,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3571,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0238,
+          "mean_net_r_1x": 0.0714,
+          "mean_net_r_2x": 0.006,
+          "total_net_r_1x": 5.0,
+          "total_net_r_2x": 0.42
+        },
+        "2011": {
+          "count": 54,
+          "outcomes": {
+            "target": 17,
+            "stop": 37,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3148,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0185,
+          "mean_net_r_1x": -0.0554,
+          "mean_net_r_2x": -0.1195,
+          "total_net_r_1x": -2.99,
+          "total_net_r_2x": -6.45
+        },
+        "2012": {
+          "count": 67,
+          "outcomes": {
+            "target": 19,
+            "stop": 48,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2836,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0498,
+          "mean_net_r_1x": -0.1496,
+          "mean_net_r_2x": -0.242,
+          "total_net_r_1x": -10.03,
+          "total_net_r_2x": -16.21
+        },
+        "2013": {
+          "count": 66,
+          "outcomes": {
+            "target": 21,
+            "stop": 45,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3182,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0152,
+          "mean_net_r_1x": -0.0367,
+          "mean_net_r_2x": -0.1391,
+          "total_net_r_1x": -2.42,
+          "total_net_r_2x": -9.18
+        },
+        "2014": {
+          "count": 35,
+          "outcomes": {
+            "target": 8,
+            "stop": 27,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2286,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.1048,
+          "mean_net_r_1x": -0.3145,
+          "mean_net_r_2x": -0.4341,
+          "total_net_r_1x": -11.01,
+          "total_net_r_2x": -15.2
+        },
+        "2015": {
+          "count": 61,
+          "outcomes": {
+            "target": 16,
+            "stop": 45,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2623,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.071,
+          "mean_net_r_1x": -0.2942,
+          "mean_net_r_2x": -0.3831,
+          "total_net_r_1x": -17.95,
+          "total_net_r_2x": -23.37
+        },
+        "2016": {
+          "count": 70,
+          "outcomes": {
+            "target": 17,
+            "stop": 52,
+            "ambiguous": 1,
+            "timeout": 0
+          },
+          "target_rate": 0.2429,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0905,
+          "mean_net_r_1x": -0.2716,
+          "mean_net_r_2x": -0.3631,
+          "total_net_r_1x": -19.01,
+          "total_net_r_2x": -25.42
+        },
+        "2017": {
+          "count": 71,
+          "outcomes": {
+            "target": 28,
+            "stop": 43,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3944,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.061,
+          "mean_net_r_1x": 0.1826,
+          "mean_net_r_2x": 0.0718,
+          "total_net_r_1x": 12.97,
+          "total_net_r_2x": 5.09
+        },
+        "2018": {
+          "count": 67,
+          "outcomes": {
+            "target": 12,
+            "stop": 55,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.1791,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.1542,
+          "mean_net_r_1x": -0.4636,
+          "mean_net_r_2x": -0.5764,
+          "total_net_r_1x": -31.06,
+          "total_net_r_2x": -38.62
+        },
+        "2019": {
+          "count": 43,
+          "outcomes": {
+            "target": 14,
+            "stop": 29,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3256,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0078,
+          "mean_net_r_1x": -0.0236,
+          "mean_net_r_2x": -0.1471,
+          "total_net_r_1x": -1.02,
+          "total_net_r_2x": -6.33
+        },
+        "2020": {
+          "count": 53,
+          "outcomes": {
+            "target": 18,
+            "stop": 35,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3396,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0063,
+          "mean_net_r_1x": 0.0194,
+          "mean_net_r_2x": -0.0796,
+          "total_net_r_1x": 1.03,
+          "total_net_r_2x": -4.22
+        },
+        "2021": {
+          "count": 60,
+          "outcomes": {
+            "target": 17,
+            "stop": 43,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2833,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.05,
+          "mean_net_r_1x": -0.1502,
+          "mean_net_r_2x": -0.2758,
+          "total_net_r_1x": -9.01,
+          "total_net_r_2x": -16.55
+        },
+        "2022": {
+          "count": 60,
+          "outcomes": {
+            "target": 9,
+            "stop": 51,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.15,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.1833,
+          "mean_net_r_1x": -0.5499,
+          "mean_net_r_2x": -0.6432,
+          "total_net_r_1x": -32.99,
+          "total_net_r_2x": -38.59
+        },
+        "2023": {
+          "count": 64,
+          "outcomes": {
+            "target": 20,
+            "stop": 44,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3125,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0208,
+          "mean_net_r_1x": -0.0625,
+          "mean_net_r_2x": -0.1811,
+          "total_net_r_1x": -4.0,
+          "total_net_r_2x": -11.59
+        },
+        "2024": {
+          "count": 24,
+          "outcomes": {
+            "target": 7,
+            "stop": 17,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2917,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0417,
+          "mean_net_r_1x": -0.125,
+          "mean_net_r_2x": -0.2593,
+          "total_net_r_1x": -3.0,
+          "total_net_r_2x": -6.22
+        }
+      },
+      "per_side": {
+        "long": {
+          "count": 422,
+          "outcomes": {
+            "target": 134,
+            "stop": 288,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3175,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0158,
+          "mean_net_r_1x": -0.0474,
+          "mean_net_r_2x": -0.1482,
+          "total_net_r_1x": -20.02,
+          "total_net_r_2x": -62.52
+        },
+        "short": {
+          "count": 443,
+          "outcomes": {
+            "target": 114,
+            "stop": 328,
+            "ambiguous": 1,
+            "timeout": 0
+          },
+          "target_rate": 0.2573,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.076,
+          "mean_net_r_1x": -0.2381,
+          "mean_net_r_2x": -0.3384,
+          "total_net_r_1x": -105.48,
+          "total_net_r_2x": -149.91
+        }
+      },
+      "week_block_bootstrap_net_r_2x": {
+        "weeks": 456,
+        "reps": 2000,
+        "seed": 42,
+        "mean_net_r_2x": -0.2456,
+        "ci95_low": -0.3364,
+        "ci95_high": -0.147,
+        "share_reps_positive": 0.0
+      }
+    },
+    "always_short": {
+      "pooled": {
+        "count": 865,
+        "outcomes": {
+          "target": 271,
+          "stop": 593,
+          "ambiguous": 1,
+          "timeout": 0
+        },
+        "target_rate": 0.3133,
+        "breakeven_target_rate": 0.3333,
+        "target_rate_minus_breakeven": -0.02,
+        "mean_net_r_1x": -0.065,
+        "mean_net_r_2x": -0.1658,
+        "total_net_r_1x": -56.21,
+        "total_net_r_2x": -143.43
+      },
+      "per_pair": {
+        "AUD_USD": {
+          "count": 303,
+          "outcomes": {
+            "target": 95,
+            "stop": 208,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3135,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0198,
+          "mean_net_r_1x": -0.0658,
+          "mean_net_r_2x": -0.1702,
+          "total_net_r_1x": -19.93,
+          "total_net_r_2x": -51.57
+        },
+        "EUR_USD": {
+          "count": 266,
+          "outcomes": {
+            "target": 82,
+            "stop": 184,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3083,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0251,
+          "mean_net_r_1x": -0.0836,
+          "mean_net_r_2x": -0.1804,
+          "total_net_r_1x": -22.24,
+          "total_net_r_2x": -48.0
+        },
+        "GBP_USD": {
+          "count": 296,
+          "outcomes": {
+            "target": 94,
+            "stop": 201,
+            "ambiguous": 1,
+            "timeout": 0
+          },
+          "target_rate": 0.3176,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0158,
+          "mean_net_r_1x": -0.0474,
+          "mean_net_r_2x": -0.1482,
+          "total_net_r_1x": -14.04,
+          "total_net_r_2x": -43.86
+        }
+      },
+      "per_year": {
+        "2010": {
+          "count": 70,
+          "outcomes": {
+            "target": 21,
+            "stop": 49,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0333,
+          "mean_net_r_1x": -0.1001,
+          "mean_net_r_2x": -0.1648,
+          "total_net_r_1x": -7.01,
+          "total_net_r_2x": -11.54
+        },
+        "2011": {
+          "count": 54,
+          "outcomes": {
+            "target": 19,
+            "stop": 35,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3519,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0185,
+          "mean_net_r_1x": 0.0553,
+          "mean_net_r_2x": -0.0119,
+          "total_net_r_1x": 2.99,
+          "total_net_r_2x": -0.65
+        },
+        "2012": {
+          "count": 67,
+          "outcomes": {
+            "target": 19,
+            "stop": 48,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2836,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0498,
+          "mean_net_r_1x": -0.1826,
+          "mean_net_r_2x": -0.2727,
+          "total_net_r_1x": -12.23,
+          "total_net_r_2x": -18.27
+        },
+        "2013": {
+          "count": 66,
+          "outcomes": {
+            "target": 18,
+            "stop": 48,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2727,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0606,
+          "mean_net_r_1x": -0.2095,
+          "mean_net_r_2x": -0.3131,
+          "total_net_r_1x": -13.83,
+          "total_net_r_2x": -20.67
+        },
+        "2014": {
+          "count": 35,
+          "outcomes": {
+            "target": 11,
+            "stop": 24,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3143,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.019,
+          "mean_net_r_1x": -0.0571,
+          "mean_net_r_2x": -0.1764,
+          "total_net_r_1x": -2.0,
+          "total_net_r_2x": -6.18
+        },
+        "2015": {
+          "count": 61,
+          "outcomes": {
+            "target": 23,
+            "stop": 38,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.377,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0437,
+          "mean_net_r_1x": 0.1311,
+          "mean_net_r_2x": 0.0432,
+          "total_net_r_1x": 8.0,
+          "total_net_r_2x": 2.63
+        },
+        "2016": {
+          "count": 70,
+          "outcomes": {
+            "target": 17,
+            "stop": 52,
+            "ambiguous": 1,
+            "timeout": 0
+          },
+          "target_rate": 0.2429,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0905,
+          "mean_net_r_1x": -0.2717,
+          "mean_net_r_2x": -0.3625,
+          "total_net_r_1x": -19.02,
+          "total_net_r_2x": -25.37
+        },
+        "2017": {
+          "count": 71,
+          "outcomes": {
+            "target": 18,
+            "stop": 53,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2535,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0798,
+          "mean_net_r_1x": -0.2396,
+          "mean_net_r_2x": -0.3509,
+          "total_net_r_1x": -17.01,
+          "total_net_r_2x": -24.91
+        },
+        "2018": {
+          "count": 67,
+          "outcomes": {
+            "target": 26,
+            "stop": 41,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3881,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0547,
+          "mean_net_r_1x": 0.1632,
+          "mean_net_r_2x": 0.0502,
+          "total_net_r_1x": 10.94,
+          "total_net_r_2x": 3.36
+        },
+        "2019": {
+          "count": 43,
+          "outcomes": {
+            "target": 15,
+            "stop": 28,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3488,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0155,
+          "mean_net_r_1x": 0.046,
+          "mean_net_r_2x": -0.0858,
+          "total_net_r_1x": 1.98,
+          "total_net_r_2x": -3.69
+        },
+        "2020": {
+          "count": 53,
+          "outcomes": {
+            "target": 19,
+            "stop": 34,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3585,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0252,
+          "mean_net_r_1x": 0.0753,
+          "mean_net_r_2x": -0.0247,
+          "total_net_r_1x": 3.99,
+          "total_net_r_2x": -1.31
+        },
+        "2021": {
+          "count": 60,
+          "outcomes": {
+            "target": 19,
+            "stop": 41,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3167,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0167,
+          "mean_net_r_1x": -0.0496,
+          "mean_net_r_2x": -0.173,
+          "total_net_r_1x": -2.98,
+          "total_net_r_2x": -10.38
+        },
+        "2022": {
+          "count": 60,
+          "outcomes": {
+            "target": 18,
+            "stop": 42,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.3,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0333,
+          "mean_net_r_1x": -0.1,
+          "mean_net_r_2x": -0.1947,
+          "total_net_r_1x": -6.0,
+          "total_net_r_2x": -11.68
+        },
+        "2023": {
+          "count": 64,
+          "outcomes": {
+            "target": 19,
+            "stop": 45,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2969,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0365,
+          "mean_net_r_1x": -0.1099,
+          "mean_net_r_2x": -0.226,
+          "total_net_r_1x": -7.03,
+          "total_net_r_2x": -14.46
+        },
+        "2024": {
+          "count": 24,
+          "outcomes": {
+            "target": 9,
+            "stop": 15,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.375,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": 0.0417,
+          "mean_net_r_1x": 0.125,
+          "mean_net_r_2x": -0.0135,
+          "total_net_r_1x": 3.0,
+          "total_net_r_2x": -0.32
+        }
+      },
+      "per_side": {
+        "long": {
+          "count": 422,
+          "outcomes": {
+            "target": 126,
+            "stop": 296,
+            "ambiguous": 0,
+            "timeout": 0
+          },
+          "target_rate": 0.2986,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.0348,
+          "mean_net_r_1x": -0.1097,
+          "mean_net_r_2x": -0.21,
+          "total_net_r_1x": -46.31,
+          "total_net_r_2x": -88.61
+        },
+        "short": {
+          "count": 443,
+          "outcomes": {
+            "target": 145,
+            "stop": 297,
+            "ambiguous": 1,
+            "timeout": 0
+          },
+          "target_rate": 0.3273,
+          "breakeven_target_rate": 0.3333,
+          "target_rate_minus_breakeven": -0.006,
+          "mean_net_r_1x": -0.0223,
+          "mean_net_r_2x": -0.1237,
+          "total_net_r_1x": -9.9,
+          "total_net_r_2x": -54.82
+        }
+      },
+      "week_block_bootstrap_net_r_2x": {
+        "weeks": 456,
+        "reps": 2000,
+        "seed": 42,
+        "mean_net_r_2x": -0.1658,
+        "ci95_low": -0.2648,
+        "ci95_high": -0.0663,
+        "share_reps_positive": 0.0
+      }
+    },
+    "no_trade": {
+      "pooled": {
+        "count": 865,
+        "outcomes": {
+          "no_trade": 865
+        },
+        "target_rate": 0.0,
+        "breakeven_target_rate": 0.3333,
+        "mean_net_r_1x": 0.0,
+        "mean_net_r_2x": 0.0,
+        "total_net_r_1x": 0.0,
+        "total_net_r_2x": 0.0
+      },
+      "per_pair": {
+        "AUD_USD": {
+          "count": 303,
+          "outcomes": {
+            "no_trade": 303
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "EUR_USD": {
+          "count": 266,
+          "outcomes": {
+            "no_trade": 266
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "GBP_USD": {
+          "count": 296,
+          "outcomes": {
+            "no_trade": 296
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        }
+      },
+      "per_year": {
+        "2010": {
+          "count": 70,
+          "outcomes": {
+            "no_trade": 70
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2011": {
+          "count": 54,
+          "outcomes": {
+            "no_trade": 54
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2012": {
+          "count": 67,
+          "outcomes": {
+            "no_trade": 67
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2013": {
+          "count": 66,
+          "outcomes": {
+            "no_trade": 66
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2014": {
+          "count": 35,
+          "outcomes": {
+            "no_trade": 35
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2015": {
+          "count": 61,
+          "outcomes": {
+            "no_trade": 61
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2016": {
+          "count": 70,
+          "outcomes": {
+            "no_trade": 70
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2017": {
+          "count": 71,
+          "outcomes": {
+            "no_trade": 71
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2018": {
+          "count": 67,
+          "outcomes": {
+            "no_trade": 67
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2019": {
+          "count": 43,
+          "outcomes": {
+            "no_trade": 43
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2020": {
+          "count": 53,
+          "outcomes": {
+            "no_trade": 53
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2021": {
+          "count": 60,
+          "outcomes": {
+            "no_trade": 60
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2022": {
+          "count": 60,
+          "outcomes": {
+            "no_trade": 60
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2023": {
+          "count": 64,
+          "outcomes": {
+            "no_trade": 64
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "2024": {
+          "count": 24,
+          "outcomes": {
+            "no_trade": 24
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        }
+      },
+      "per_side": {
+        "long": {
+          "count": 422,
+          "outcomes": {
+            "no_trade": 422
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        },
+        "short": {
+          "count": 443,
+          "outcomes": {
+            "no_trade": 443
+          },
+          "target_rate": 0.0,
+          "breakeven_target_rate": 0.3333,
+          "mean_net_r_1x": 0.0,
+          "mean_net_r_2x": 0.0,
+          "total_net_r_1x": 0.0,
+          "total_net_r_2x": 0.0
+        }
+      }
+    }
+  },
+  "threshold_policy": "trial-2 style frozen: grid 0..0.60 step 0.05, floor at 0, calibration slice only, min 10 calibration taken, abstain-all allowed",
+  "threshold_grid": [
+    0.0,
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+  ],
+  "result": {
+    "folds": [
+      {
+        "test_year": 2016,
+        "eligible": 70,
+        "calib_events": 59,
+        "train_events": 351,
+        "threshold": 0.15,
+        "taken": 14,
+        "coverage": 0.2,
+        "mean_net_r_1x_taken": -0.1429,
+        "mean_net_r_2x_taken": -0.227,
+        "endpoint_2x_per_eligible": -0.0454,
+        "rule_alone_mean_net_r_2x": -0.1046,
+        "calib_endpoint_2x": 0.0351
+      },
+      {
+        "test_year": 2017,
+        "eligible": 71,
+        "calib_events": 70,
+        "train_events": 423,
+        "threshold": 0.0,
+        "taken": 11,
+        "coverage": 0.1549,
+        "mean_net_r_1x_taken": 0.0909,
+        "mean_net_r_2x_taken": -0.0157,
+        "endpoint_2x_per_eligible": -0.0024,
+        "rule_alone_mean_net_r_2x": -0.0974,
+        "calib_endpoint_2x": 0.0137
+      },
+      {
+        "test_year": 2018,
+        "eligible": 67,
+        "calib_events": 69,
+        "train_events": 492,
+        "threshold": 0.0,
+        "taken": 16,
+        "coverage": 0.2388,
+        "mean_net_r_1x_taken": -0.0625,
+        "mean_net_r_2x_taken": -0.1696,
+        "endpoint_2x_per_eligible": -0.0405,
+        "rule_alone_mean_net_r_2x": -0.2175,
+        "calib_endpoint_2x": 0.0139
+      },
+      {
+        "test_year": 2019,
+        "eligible": 43,
+        "calib_events": 65,
+        "train_events": 559,
+        "threshold": null,
+        "taken": 0,
+        "coverage": 0.0,
+        "mean_net_r_1x_taken": null,
+        "mean_net_r_2x_taken": null,
+        "endpoint_2x_per_eligible": 0.0,
+        "rule_alone_mean_net_r_2x": -0.016,
+        "calib_endpoint_2x": 0.0
+      },
+      {
+        "test_year": 2020,
+        "eligible": 53,
+        "calib_events": 43,
+        "train_events": 604,
+        "threshold": 0.0,
+        "taken": 13,
+        "coverage": 0.2453,
+        "mean_net_r_1x_taken": 0.616,
+        "mean_net_r_2x_taken": 0.5251,
+        "endpoint_2x_per_eligible": 0.1288,
+        "rule_alone_mean_net_r_2x": 0.2611,
+        "calib_endpoint_2x": 0.0361
+      },
+      {
+        "test_year": 2021,
+        "eligible": 60,
+        "calib_events": 53,
+        "train_events": 657,
+        "threshold": 0.0,
+        "taken": 13,
+        "coverage": 0.2167,
+        "mean_net_r_1x_taken": 0.6154,
+        "mean_net_r_2x_taken": 0.4966,
+        "endpoint_2x_per_eligible": 0.1076,
+        "rule_alone_mean_net_r_2x": -0.1253,
+        "calib_endpoint_2x": 0.1288
+      },
+      {
+        "test_year": 2022,
+        "eligible": 60,
+        "calib_events": 60,
+        "train_events": 717,
+        "threshold": 0.0,
+        "taken": 16,
+        "coverage": 0.2667,
+        "mean_net_r_1x_taken": -0.0625,
+        "mean_net_r_2x_taken": -0.16,
+        "endpoint_2x_per_eligible": -0.0427,
+        "rule_alone_mean_net_r_2x": -0.3946,
+        "calib_endpoint_2x": 0.1076
+      },
+      {
+        "test_year": 2023,
+        "eligible": 64,
+        "calib_events": 59,
+        "train_events": 776,
+        "threshold": 0.1,
+        "taken": 20,
+        "coverage": 0.3125,
+        "mean_net_r_1x_taken": -0.2514,
+        "mean_net_r_2x_taken": -0.369,
+        "endpoint_2x_per_eligible": -0.1153,
+        "rule_alone_mean_net_r_2x": -0.2283,
+        "calib_endpoint_2x": 0.0498
+      },
+      {
+        "test_year": 2024,
+        "eligible": 24,
+        "calib_events": 63,
+        "train_events": 840,
+        "threshold": null,
+        "taken": 0,
+        "coverage": 0.0,
+        "mean_net_r_1x_taken": null,
+        "mean_net_r_2x_taken": null,
+        "endpoint_2x_per_eligible": 0.0,
+        "rule_alone_mean_net_r_2x": -0.1385,
+        "calib_endpoint_2x": 0.0
+      }
+    ],
+    "eligible_test_opportunities": 512,
+    "taken": 103,
+    "coverage": 0.2012,
+    "mean_net_r_1x_taken": 0.0775,
+    "mean_net_r_2x_taken": -0.0264,
+    "primary_endpoint_2x_per_eligible": -0.0053,
+    "rule_alone_endpoint_2x_per_eligible": -0.1265,
+    "alpha_gate": {
+      "endpoint_positive": false,
+      "taken_at_least_200": false,
+      "pass": false
+    }
+  },
+  "placebo_shuffled_labels": {
+    "taken": 101,
+    "primary_endpoint_2x_per_eligible": -0.0308,
+    "alpha_gate_pass": false
+  },
+  "alpha_gate": {
+    "clusters_at_least_360": true,
+    "endpoint_positive": false,
+    "taken_at_least_200": false,
+    "pass": false
+  },
+  "verdict": "ALPHA GATE FAIL",
+  "hard_kill_note": "HARD KILL: clusters < 360, taken < 200, or pooled 2x-cost endpoint <= 0 -> generator #2 discarded, project stops, no candidate #3 on the same data. Any threshold tweak after seeing results violates the override terms. Ladder selection is counts-only: stop at first rung >= 400 clusters, else accept final rung only if >= 360.",
+  "note": "Research labels on mid prices, calibrated spreads; ambiguous counted as stop; timeout expected-R term 0. Not investment advice."
+}
