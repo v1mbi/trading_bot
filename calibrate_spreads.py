@@ -377,12 +377,13 @@ def fetch_chunk(client, instruments_module, pair: str,
     end_dt = datetime(chunk_end.year, chunk_end.month, chunk_end.day,
                       tzinfo=timezone.utc)
     while cursor < end_dt:
+        # OANDA rejects count together with from+to; use from+count and
+        # stop/filter at end_dt ourselves.
         params = {
             "granularity": "M1",
             "price": "BA",
             "count": 5000,
             "from": cursor.strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "to": end_dt.strftime("%Y-%m-%dT%H:%M:%SZ"),
         }
         candles = None
         for attempt in range(max_retries):
@@ -403,8 +404,11 @@ def fetch_chunk(client, instruments_module, pair: str,
             break
         last_time = None
         for candle in candles:
+            ts = parse_candle_time(candle["time"])
+            if ts >= end_dt:
+                continue
             state.add_candle(pair, candle)
-            last_time = parse_candle_time(candle["time"])
+            last_time = ts
         if last_time is None:
             break
         next_cursor = last_time + timedelta(minutes=1)
