@@ -5,7 +5,9 @@ v2 events 2010-2024 (sealed 2025 excluded), labels target/stop/timeout
 (ambiguous counted as stop, conservative; timeout term in expected R = 0).
 9 expanding walk-forward folds, test years 2016-2024. Per fold: model A
 trained before a 12-month calibration slice (purged of overlapping 48h
-windows) chooses the expected-net-R threshold on calibration only;
+windows) sets the expected-net-R threshold at the calibration-slice
+quantile targeting 26% coverage (trial 3, coverage alone, no outcome
+grid search);
 model B refit on all pre-test data (purged) scores the test year.
 Primary endpoint: pooled sum of taken net R at 2x costs / eligible test
 opportunities. Alpha gate: endpoint > 0 and taken >= 200.
@@ -609,9 +611,13 @@ SESSIONS = ("tokyo", "london", "new_york", "rollover",
             "sunday_open_friday_close")
 CLASSES = ("target", "stop", "timeout")
 TEST_YEARS = tuple(range(2016, 2025))  # 9 expanding folds
-# Trial 2 (pre-registered 2026-12-24): threshold floor at 0 - never take
-# a trade the model prices negative. Counts against trial budget 20.
-THRESHOLD_GRID = tuple(round(0.05 * i, 2) for i in range(13))
+# Trial 3 (pre-registered 2026-12-24, 5-agent debate 5-0 conditional):
+# threshold per fold = calibration-slice quantile of expected-net-R
+# scores targeting 26% coverage (200/782 eligible), frozen by coverage
+# alone. No outcome grid search, no feature/hyperparameter changes.
+# Hard kill: if taken < 200 or endpoint <= 0 at 2x costs, Model 1 is
+# killed immediately - no trial 4 tuning on this axis.
+TARGET_COVERAGE = 0.26
 MIN_TAKEN = 200
 SEED = 42
 
@@ -793,17 +799,21 @@ def fit_model(events: list[Event], labels: list[str], model_factory):
 
 
 def choose_threshold(calib: list[Event], scores: list[float]):
-    """Max calibration endpoint per eligible; abstain-all (None, 0) allowed.
-    Minimum 10 taken on calibration to consider a threshold."""
-    best_threshold, best_endpoint = None, 0.0
-    for threshold in THRESHOLD_GRID:
-        taken = [e for e, s in zip(calib, scores) if s >= threshold]
-        if len(taken) < 10 or not calib:
-            continue
-        endpoint = sum(e.net_r_2x for e in taken) / len(calib)
-        if endpoint > best_endpoint:
-            best_threshold, best_endpoint = threshold, endpoint
-    return best_threshold, best_endpoint
+    """Trial 3: threshold = calibration quantile targeting TARGET_COVERAGE.
+
+    Coverage alone decides: take the k-th highest calibration score as
+    the threshold, k = ceil(TARGET_COVERAGE * n). Outcomes are never
+    consulted for selection; the returned calibration endpoint is
+    descriptive only. Ties at the threshold may push realised coverage
+    above target. Empty calibration -> abstain-all (None, 0)."""
+    if not calib or not scores:
+        return None, 0.0
+    ranked = sorted(scores, reverse=True)
+    k = max(1, math.ceil(TARGET_COVERAGE * len(ranked)))
+    threshold = ranked[k - 1]
+    taken = [e for e, s in zip(calib, scores) if s >= threshold]
+    endpoint = sum(e.net_r_2x for e in taken) / len(calib)
+    return threshold, endpoint
 
 
 def run_folds(events: list[Event], model_factory=make_model,
@@ -914,10 +924,18 @@ def build_report(pair_inputs, model_factory=make_model) -> dict:
         "events_labelled": len(all_events),
         "outcome_mix": outcome_mix,
         "pairs": pair_meta,
-        "threshold_grid": list(THRESHOLD_GRID),
-        "trial_budget_note": "One pre-registered configuration; parameter "
-                             "changes after viewing results count as trials "
-                             "against budget 20.",
+        "threshold_policy": "trial 3: per-fold calibration-slice quantile "
+                            "of expected net R targeting 26% coverage "
+                            "(200/782), frozen by coverage alone; no "
+                            "outcome grid search",
+        "target_coverage": TARGET_COVERAGE,
+        "trial_budget_note": "Trial 3 of budget 20, pre-registered "
+                             "2026-12-24 after 5-agent debate (5-0 "
+                             "conditional). No feature/hyperparameter "
+                             "changes from trial 2.",
+        "hard_kill_note": "HARD KILL: if taken < 200 or primary endpoint "
+                          "<= 0 at 2x costs, Model 1 is killed "
+                          "immediately - no trial 4 tuning on this axis.",
         "result": result,
         "placebo_shuffled_labels": {
             "taken": placebo["taken"],
@@ -935,7 +953,7 @@ def build_report(pair_inputs, model_factory=make_model) -> dict:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("csvs", nargs="+")
-    parser.add_argument("--out", default="model1_report_trial2.json")
+    parser.add_argument("--out", default="model1_report_trial3.json")
     args = parser.parse_args(argv)
     model, _name = make_model()
     if model is None:
