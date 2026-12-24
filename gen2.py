@@ -22,8 +22,21 @@ ambiguous same-minute -1R, gap-through at gapping open; clusters same
 USD direction overlapping half-open 48h windows merge transitively.
 Sealed 2025 excluded. Research only, not investment advice.
 
+Blind loosening ladder (override 2026-12-24, counts only, cumulative):
+  L1 trigger window 05-20 UTC, cooldown 24 bars
+  L2 break margin 0.05xATR, breakout bar >=0.65xATR, outer-third close
+  L3 prior-24 range cap 3.5xATR
+  L4 compression percentile 30
+  L5 range cap 4.0xATR, compression percentile 35
+  L6 spread/ATR guard 0.20
+Stop at first rung with >=400 pooled clusters; if none, accept final
+rung only if >=360 clusters, else generator dies. No labels are viewed
+during ladder selection. --ladder runs counts only and writes
+gen2_ladder.json. Full mode runs the ladder, refreezes the selected
+rung, then baselines/meta-model with that config, reporting the rung.
+
 Usage:
-  python3 gen2.py AUD_USD_M1_2010_to_present.csv EUR_USD_M1_2010_to_present.csv GBP_USD_M1_2010_to_present.csv --blind-only
+  python3 gen2.py AUD_USD_M1_2010_to_present.csv EUR_USD_M1_2010_to_present.csv GBP_USD_M1_2010_to_present.csv --ladder
   pip install lightgbm scikit-learn
   python3 gen2.py AUD_USD_M1_2010_to_present.csv EUR_USD_M1_2010_to_present.csv GBP_USD_M1_2010_to_present.csv
 """
@@ -443,7 +456,72 @@ HARD_KILL_NOTE = (
     "HARD KILL: clusters < 360, taken < 200, or pooled 2x-cost endpoint "
     "<= 0 -> generator #2 discarded, project stops, no candidate #3 on "
     "the same data. Any threshold tweak after seeing results violates "
-    "the override terms.")
+    "the override terms. Ladder selection is counts-only: stop at first "
+    "rung >= 400 clusters, else accept final rung only if >= 360.")
+
+
+@dataclass(frozen=True)
+class GenConfig:
+    """Rule parameters; defaults are the original frozen generator #2."""
+    window_start_hour: int = 6
+    window_end_hour: int = 16
+    cooldown_bars: int = COOLDOWN_BARS_GEN2
+    break_min_atr: float = BREAK_MIN_ATR
+    break_bar_range_min_atr: float = BREAK_BAR_RANGE_MIN_ATR
+    outer_fraction: float = 0.75
+    prior_range_max_atr: float = PRIOR_RANGE_MAX_ATR
+    compression_percentile: float = COMPRESSION_PERCENTILE
+    spread_atr_max: float = SPREAD_ATR_MAX
+
+    def to_jsonable(self) -> dict:
+        return {
+            "window_start_hour": self.window_start_hour,
+            "window_end_hour": self.window_end_hour,
+            "cooldown_bars": self.cooldown_bars,
+            "break_min_atr": self.break_min_atr,
+            "break_bar_range_min_atr": self.break_bar_range_min_atr,
+            "outer_fraction": round(self.outer_fraction, 4),
+            "prior_range_max_atr": self.prior_range_max_atr,
+            "compression_percentile": self.compression_percentile,
+            "spread_atr_max": self.spread_atr_max,
+        }
+
+
+BASE_CONFIG = GenConfig()
+STOP_CLUSTERS = 400
+# Cumulative loosening ladder, frozen 2026-12-24. Each rung inherits all
+# previous overrides. L0 is the original frozen rule, for the record.
+_LADDER_OVERRIDES = (
+    ("L0", {}),
+    ("L1", {"window_start_hour": 5, "window_end_hour": 20,
+            "cooldown_bars": 24}),
+    ("L2", {"break_min_atr": 0.05, "break_bar_range_min_atr": 0.65,
+            "outer_fraction": 2.0 / 3.0}),
+    ("L3", {"prior_range_max_atr": 3.5}),
+    ("L4", {"compression_percentile": 0.30}),
+    ("L5", {"prior_range_max_atr": 4.0, "compression_percentile": 0.35}),
+    ("L6", {"spread_atr_max": 0.20}),
+)
+
+
+def ladder_configs() -> list[tuple[str, GenConfig]]:
+    configs, merged = [], {}
+    for name, overrides in _LADDER_OVERRIDES:
+        merged = {**merged, **overrides}
+        configs.append((name, replace(BASE_CONFIG, **merged)))
+    return configs
+
+
+def select_rung(cluster_counts: list[int]) -> int | None:
+    """Index of selected rung: first >= STOP_CLUSTERS; else final rung
+    only if >= FLOOR_CLUSTERS; else None (generator dies). Counts are
+    in ladder order and may be truncated at the stopping rung."""
+    for idx, count in enumerate(cluster_counts):
+        if count >= STOP_CLUSTERS:
+            return idx
+    if cluster_counts and cluster_counts[-1] >= FLOOR_CLUSTERS:
+        return len(cluster_counts) - 1
+    return None
 
 FEATURE_NAMES = (
     ["pair_" + p for p in PAIRS] + ["side"]
@@ -508,7 +586,8 @@ def percentile_rank(sorted_values: list[float], q: float) -> float:
 
 
 def generate_raw_events(bars_1h: list[Bar], pair: str,
-                        schedule: SpreadSchedule) -> list[RawEvent]:
+                        schedule: SpreadSchedule,
+                        config: GenConfig = BASE_CONFIG) -> list[RawEvent]:
     """Frozen compression-breakout rule. Decision-time data only:
     compression uses ATR trailing 720 bars EXCLUDING bar t and the
     prior-24 range excluding t; trigger uses bar t close/range."""
@@ -531,40 +610,44 @@ def generate_raw_events(bars_1h: list[Bar], pair: str,
             continue
         if len(window) < WARMUP_BARS:
             continue
-        if i - last_event_idx < COOLDOWN_BARS_GEN2:
+        if i - last_event_idx < config.cooldown_bars:
             continue
         a = atr[i]
-        # Trigger close 06:00-16:00 UTC inclusive.
+        # Trigger close within configured UTC window, inclusive.
         close_t = bar.end
-        if not (6 <= close_t.hour <= 16):
+        if not (config.window_start_hour <= close_t.hour
+                <= config.window_end_hour):
             continue
-        if close_t.hour == 16 and (close_t.minute or close_t.second):
+        if (close_t.hour == config.window_end_hour
+                and (close_t.minute or close_t.second)):
             continue
         # Compression state.
-        threshold_atr = percentile_rank(window, COMPRESSION_PERCENTILE)
+        threshold_atr = percentile_rank(window,
+                                        config.compression_percentile)
         if a > threshold_atr:
             continue
         prior = bars_1h[i - PRIOR_WINDOW:i]
         prior_high = max(b.high for b in prior)
         prior_low = min(b.low for b in prior)
         prior_range = prior_high - prior_low
-        if prior_range > PRIOR_RANGE_MAX_ATR * a:
+        if prior_range > config.prior_range_max_atr * a:
             continue
         # Cost guard.
         spread_pips, session = schedule.spread_pips_at(close_t)
-        if spread_pips * PIP / a > SPREAD_ATR_MAX:
+        if spread_pips * PIP / a > config.spread_atr_max:
             continue
         # Trigger.
         bar_range = bar.high - bar.low
-        if bar_range < BREAK_BAR_RANGE_MIN_ATR * a or bar_range <= 0:
+        if bar_range < config.break_bar_range_min_atr * a or bar_range <= 0:
             continue
         side = 0
         strength = 0.0
-        if (bar.close >= prior_high + BREAK_MIN_ATR * a
-                and bar.close >= bar.low + 0.75 * bar_range):
+        if (bar.close >= prior_high + config.break_min_atr * a
+                and bar.close >= bar.low + config.outer_fraction * bar_range):
             side, strength = 1, (bar.close - prior_high) / a
-        elif (bar.close <= prior_low - BREAK_MIN_ATR * a
-                and bar.close <= bar.low + 0.25 * bar_range):
+        elif (bar.close <= prior_low - config.break_min_atr * a
+                and bar.close <= bar.low
+                + (1.0 - config.outer_fraction) * bar_range):
             side, strength = -1, (prior_low - bar.close) / a
         if side == 0:
             continue
@@ -585,16 +668,24 @@ def generate_raw_events(bars_1h: list[Bar], pair: str,
     return events
 
 
-def prepare_pair(m1: list[Bar], pair: str) -> PairData:
+def prepare_pair(m1: list[Bar], pair: str,
+                 config: GenConfig = BASE_CONFIG,
+                 generate: bool = True) -> PairData:
     bars_1h = [b for b in resample(m1, 1) if is_eligible_1h(b)]
     schedule = SpreadSchedule(pair)
-    raw = generate_raw_events(bars_1h, pair, schedule)
+    raw = generate_raw_events(bars_1h, pair, schedule, config) if generate else []
     return PairData(
         pair=pair, m1=m1, bars_1h=bars_1h,
         trend_4h=make_trend(resample(m1, 4), min_minutes=120),
         trend_daily=make_trend(resample(m1, 24), min_minutes=300),
         schedule=schedule, raw_events=raw,
         meta={"m1_bars": len(m1), "eligible_1h_bars": len(bars_1h)})
+
+
+def with_config(pd_: PairData, config: GenConfig) -> PairData:
+    """Same loaded/resampled pair, raw events regenerated under config."""
+    return replace(pd_, raw_events=generate_raw_events(
+        pd_.bars_1h, pd_.pair, pd_.schedule, config))
 
 
 def cluster_events(events: list[RawEvent]) -> list[list[RawEvent]]:
@@ -631,6 +722,11 @@ ALLOWED_BLIND_KEYS = {
     "window_end_utc", "window_truncated", "clusters_in_period",
     "clusters_by_year", "clusters_by_usd_dir", "cluster_sizes",
     "max_cluster_size", "verdict", "pass", "margin", "hard_kill_note",
+    "rung", "config", "rungs", "selected_rung", "accepted",
+    "stop_clusters", "window_start_hour", "window_end_hour",
+    "cooldown_bars", "break_min_atr", "break_bar_range_min_atr",
+    "outer_fraction", "prior_range_max_atr", "compression_percentile",
+    "spread_atr_max",
 }
 FORBIDDEN_BLIND_SUBSTRINGS = ("label", "return", "pnl", "profit", "net_r",
                               "target", "win_rate", "expectancy",
@@ -651,7 +747,8 @@ def assert_outcome_blind(obj, path: str = "report") -> None:
             assert_outcome_blind(value, f"{path}[{idx}]")
 
 
-def build_blind_report(pair_data: list[PairData]) -> dict:
+def build_blind_report(pair_data: list[PairData], rung: str | None = None,
+                       config: GenConfig | None = None) -> dict:
     """Stage 1: counts and event times only. Computes no labels."""
     pair_rows = {}
     all_raw: list[RawEvent] = []
@@ -710,8 +807,74 @@ def build_blind_report(pair_data: list[PairData]) -> dict:
                     "margin": len(clusters) - FLOOR_CLUSTERS},
         "hard_kill_note": HARD_KILL_NOTE,
     }
+    if rung is not None:
+        report["rung"] = rung
+    if config is not None:
+        report["config"] = config.to_jsonable()
     assert_outcome_blind(report)
     return report
+
+
+def run_ladder(pair_data: list[PairData]):
+    """Counts-only cumulative loosening ladder. Evaluates rungs in
+    order, stops at first >= STOP_CLUSTERS clusters; if none, accepts
+    final rung only if >= FLOOR_CLUSTERS, else dies. No labels computed.
+    Returns (ladder_report, selected_pair_data|None, final_pair_data,
+    selected_rung|None, selected_config|None)."""
+    rungs = []
+    evaluated = []  # (name, config, pair_data, blind)
+    for name, config in ladder_configs():
+        rung_data = [with_config(pd_, config) for pd_ in pair_data]
+        blind = build_blind_report(rung_data, rung=name, config=config)
+        evaluated.append((name, config, rung_data, blind))
+        rungs.append({
+            "rung": name,
+            "config": config.to_jsonable(),
+            "pairs": {pair: {"events_in_period": row["events_in_period"],
+                             "events_long": row["events_long"],
+                             "events_short": row["events_short"]}
+                      for pair, row in blind["pairs"].items()},
+            "events_in_period": blind["events_in_period"],
+            "clusters_in_period": blind["clusters_in_period"],
+            "clusters_by_year": blind["clusters_by_year"],
+            "clusters_by_usd_dir": blind["clusters_by_usd_dir"],
+            "verdict": blind["verdict"],
+        })
+        if blind["clusters_in_period"] >= STOP_CLUSTERS:
+            break
+    counts = [r["clusters_in_period"] for r in rungs]
+    selected_idx = select_rung(counts)
+    # select_rung final-rung acceptance only applies if ladder ran to L6
+    # or stopped early at >=STOP (handled by first-match). If truncated
+    # early it is the stop rung; counts list aligns with evaluated.
+    if selected_idx is not None:
+        name, config, selected_data, _blind = evaluated[selected_idx]
+    else:
+        name, config, selected_data = None, None, None
+    final_data = evaluated[-1][2]
+    report = {
+        "rule": "generator #2 blind loosening ladder, cumulative "
+                "L1-L6, frozen 2026-12-24 (override, counts only)",
+        "outcome_blind": True,
+        "note": ("Counts only; no labels/returns computed during ladder "
+                 "selection. Stop at first rung >= stop_clusters; else "
+                 "accept final rung only if >= floor_clusters."),
+        "floor_clusters": FLOOR_CLUSTERS,
+        "stop_clusters": STOP_CLUSTERS,
+        "period": {"period_start_utc": PERIOD_START.isoformat(),
+                   "period_end_utc_exclusive": PERIOD_END.isoformat()},
+        "window_bars": TIMEOUT_TRADING_HOURS,
+        "rungs": rungs,
+        "selected_rung": name,
+        "accepted": selected_idx is not None,
+        "verdict": {"pass": selected_idx is not None,
+                    "margin": (counts[selected_idx] - FLOOR_CLUSTERS
+                               if selected_idx is not None
+                               else counts[-1] - FLOOR_CLUSTERS)},
+        "hard_kill_note": HARD_KILL_NOTE,
+    }
+    assert_outcome_blind(report)
+    return report, selected_data, final_data, name, config
 
 
 # --------------------------------------------------------------------------
@@ -1064,7 +1227,9 @@ def run_folds(events: list[Event], model_factory=make_model,
 
 
 def build_stage2_report(pair_data: list[PairData], blind: dict,
-                        model_factory=make_model) -> dict:
+                        model_factory=make_model, ladder: dict | None = None,
+                        selected_rung: str | None = None,
+                        config: GenConfig | None = None) -> dict:
     _model, model_name = model_factory()
     if _model is None:
         raise SystemExit(
@@ -1093,6 +1258,16 @@ def build_stage2_report(pair_data: list[PairData], blind: dict,
         "blind_stage": {"clusters_in_period": blind["clusters_in_period"],
                         "floor_clusters": FLOOR_CLUSTERS,
                         "pass": blind["verdict"]["pass"]},
+        "ladder_rung": selected_rung,
+        "ladder_config": config.to_jsonable() if config else None,
+        "ladder": ({"rungs": [{"rung": r["rung"],
+                               "events_in_period": r["events_in_period"],
+                               "clusters_in_period":
+                                   r["clusters_in_period"]}
+                              for r in ladder["rungs"]],
+                    "selected_rung": ladder["selected_rung"],
+                    "accepted": ladder["accepted"]}
+                   if ladder else None),
         "features": FEATURE_NAMES,
         "events_labelled": len(all_events),
         "outcome_mix": outcome_mix,
@@ -1126,13 +1301,17 @@ def build_stage2_report(pair_data: list[PairData], blind: dict,
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Generator #2 vol-compression breakout: blind "
-                    "cluster count, then baselines + meta-model.")
+                    "loosening ladder, then baselines + meta-model.")
     parser.add_argument("csvs", nargs="+",
                         help="M1 CSV paths (all pairs, pooled)")
     parser.add_argument("--blind-only", action="store_true",
-                        help="stage 1 only: outcome-blind cluster count, "
-                             "no labels computed")
+                        help="original frozen rule only: outcome-blind "
+                             "cluster count, no labels computed")
+    parser.add_argument("--ladder", action="store_true",
+                        help="counts-only cumulative loosening ladder "
+                             "L1-L6, writes gen2_ladder.json, no labels")
     parser.add_argument("--out-blind", default="gen2_blind.json")
+    parser.add_argument("--out-ladder", default="gen2_ladder.json")
     parser.add_argument("--out-report", default="gen2_report.json")
     args = parser.parse_args(argv)
     pair_data = []
@@ -1143,33 +1322,59 @@ def main(argv: list[str] | None = None) -> int:
             print(f"No bars loaded from {path}.", file=sys.stderr)
             return 1
         print(f"{pair}: {len(m1)} M1 bars loaded")
-        pair_data.append(prepare_pair(m1, pair))
-    blind = build_blind_report(pair_data)
-    Path(args.out_blind).write_text(json.dumps(blind, indent=2))
-    for pair, row in blind["pairs"].items():
-        print(f"{pair}: events 2010-2024 = {row['events_in_period']} "
-              f"(long {row['events_long']}, short {row['events_short']})")
-    verdict = "PASS" if blind["verdict"]["pass"] else "FAIL"
-    print(f"\nBlind count: {blind['clusters_in_period']} pooled clusters "
-          f"vs floor {FLOOR_CLUSTERS} -> {verdict} "
-          f"(margin {blind['verdict']['margin']:+d})")
-    print(f"Clusters by year: {blind['clusters_by_year']}")
-    print(f"Wrote {args.out_blind} (counts only, outcome-blind)")
+        # Ladder/full modes regenerate per rung; skip base generation.
+        pair_data.append(prepare_pair(m1, pair,
+                                      generate=args.blind_only))
     if args.blind_only:
+        blind = build_blind_report(pair_data, rung="L0",
+                                   config=BASE_CONFIG)
+        Path(args.out_blind).write_text(json.dumps(blind, indent=2))
+        for pair, row in blind["pairs"].items():
+            print(f"{pair}: events 2010-2024 = {row['events_in_period']} "
+                  f"(long {row['events_long']}, short {row['events_short']})")
+        verdict = "PASS" if blind["verdict"]["pass"] else "FAIL"
+        print(f"\nBlind count: {blind['clusters_in_period']} pooled "
+              f"clusters vs floor {FLOOR_CLUSTERS} -> {verdict} "
+              f"(margin {blind['verdict']['margin']:+d})")
+        print(f"Wrote {args.out_blind} (counts only, outcome-blind)")
         return 0
-    if not blind["verdict"]["pass"]:
-        print("\nHARD KILL: blind cluster floor not met; generator #2 "
-              "discarded, no labels computed, project stops.")
+    # Ladder selection (counts only) for both --ladder and full mode.
+    ladder, selected_data, final_data, rung, config = run_ladder(pair_data)
+    Path(args.out_ladder).write_text(json.dumps(ladder, indent=2))
+    for row in ladder["rungs"]:
+        print(f"{row['rung']}: events={row['events_in_period']} "
+              f"clusters={row['clusters_in_period']}")
+    print(f"Wrote {args.out_ladder} (counts only, outcome-blind)")
+    if rung is None:
+        print(f"\nHARD KILL: ladder final rung "
+              f"{ladder['rungs'][-1]['clusters_in_period']} clusters < "
+              f"{FLOOR_CLUSTERS}; generator #2 discarded, no labels "
+              f"computed, project stops.")
+        # Blind record of final rung for the ledger.
+        final_name, final_config = ladder_configs()[-1]
+        blind = build_blind_report(final_data, rung=final_name,
+                                   config=final_config)
+        Path(args.out_blind).write_text(json.dumps(blind, indent=2))
+        print(f"Wrote {args.out_blind} (final rung, outcome-blind)")
         return 0
+    print(f"Selected rung {rung} "
+          f"({ladder['rungs'][-1]['clusters_in_period']} clusters); "
+          f"config refrozen for labelling/meta-model.")
+    if args.ladder:
+        return 0
+    blind = build_blind_report(selected_data, rung=rung, config=config)
+    Path(args.out_blind).write_text(json.dumps(blind, indent=2))
+    print(f"Wrote {args.out_blind} (selected rung, outcome-blind)")
     model, _name = make_model()
     if model is None:
         print("lightgbm/scikit-learn not installed. Run:\n"
               "  pip install lightgbm scikit-learn", file=sys.stderr)
         return 2
-    report = build_stage2_report(pair_data, blind)
+    report = build_stage2_report(selected_data, blind, ladder=ladder,
+                                 selected_rung=rung, config=config)
     Path(args.out_report).write_text(json.dumps(report, indent=2))
     base = report["baselines"]["rule_alone"]["pooled"]
-    print(f"\nLabelled events: {report['events_labelled']}  "
+    print(f"\nRung {rung}: labelled events {report['events_labelled']}  "
           f"rule-alone target_rate={base.get('target_rate')} "
           f"meanR 1x={base.get('mean_net_r_1x')} "
           f"2x={base.get('mean_net_r_2x')}")
@@ -1186,14 +1391,13 @@ def main(argv: list[str] | None = None) -> int:
           f"{result['rule_alone_endpoint_2x_per_eligible']})")
     print(f"Placebo endpoint = "
           f"{report['placebo_shuffled_labels']['primary_endpoint_2x_per_eligible']}")
-    print(f"{report['verdict']}  (gate: clusters>=360, endpoint>0, "
-          f"taken>=200)")
+    print(f"{report['verdict']}  (rung {rung}; gate: clusters>=360, "
+          f"endpoint>0, taken>=200)")
     if not report["alpha_gate"]["pass"]:
         print("HARD KILL: generator #2 discarded, project stops, "
               "no candidate #3.")
     print(f"Wrote {args.out_report}")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
