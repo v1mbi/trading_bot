@@ -1,0 +1,554 @@
+{
+ "USD_JPY": {
+  "schedule": {
+   "tokyo": 2.1,
+   "london": 1.4,
+   "new_york": 1.5,
+   "rollover": 5.6,
+   "sunday_open_friday_close": 4.2
+  },
+  "detail": {
+   "tokyo": {
+    "count": 216377,
+    "median_pips": 1.5,
+    "assumed_pips": 2.1,
+    "recommended_pips": 2.1,
+    "raised": false
+   },
+   "london": {
+    "count": 155801,
+    "median_pips": 1.4,
+    "assumed_pips": 1.4,
+    "recommended_pips": 1.4,
+    "raised": true
+   },
+   "new_york": {
+    "count": 296103,
+    "median_pips": 1.5,
+    "assumed_pips": 1.4,
+    "recommended_pips": 1.5,
+    "raised": true
+   },
+   "rollover": {
+    "count": 17367,
+    "median_pips": 4.3,
+    "assumed_pips": 5.6,
+    "recommended_pips": 5.6,
+    "raised": false
+   },
+   "sunday_open_friday_close": {
+    "count": 46251,
+    "median_pips": 1.7,
+    "assumed_pips": 4.2,
+    "recommended_pips": 4.2,
+    "raised": false
+   }
+  }
+ },
+ "USD_CHF": {
+  "schedule": {
+   "tokyo": 2.1,
+   "london": 1.6,
+   "new_york": 1.6,
+   "rollover": 8.7,
+   "sunday_open_friday_close": 4.2
+  },
+  "detail": {
+   "tokyo": {
+    "count": 186031,
+    "median_pips": 1.6,
+    "assumed_pips": 2.1,
+    "recommended_pips": 2.1,
+    "raised": false
+   },
+   "london": {
+    "count": 153518,
+    "median_pips": 1.6,
+    "assumed_pips": 1.4,
+    "recommended_pips": 1.6,
+    "raised": true
+   },
+   "new_york": {
+    "count": 277462,
+    "median_pips": 1.6,
+    "assumed_pips": 1.4,
+    "recommended_pips": 1.6,
+    "raised": true
+   },
+   "rollover": {
+    "count": 13568,
+    "median_pips": 8.7,
+    "assumed_pips": 5.6,
+    "recommended_pips": 8.7,
+    "raised": true
+   },
+   "sunday_open_friday_close": {
+    "count": 39395,
+    "median_pips": 1.8,
+    "assumed_pips": 4.2,
+    "recommended_pips": 4.2,
+    "raised": false
+   }
+  }
+ },
+ "USD_CAD": {
+  "schedule": {
+   "tokyo": 2.1,
+   "london": 1.8,
+   "new_york": 1.8,
+   "rollover": 5.6,
+   "sunday_open_friday_close": 4.2
+  },
+  "detail": {
+   "tokyo": {
+    "count": 209963,
+    "median_pips": 1.9,
+    "assumed_pips": 2.1,
+    "recommended_pips": 2.1,
+    "raised": false
+   },
+   "london": {
+    "count": 155198,
+    "median_pips": 1.8,
+    "assumed_pips": 1.4,
+    "recommended_pips": 1.8,
+    "raised": true
+   },
+   "new_york": {
+    "count": 294365,
+    "median_pips": 1.8,
+    "assumed_pips": 1.4,
+    "recommended_pips": 1.8,
+    "raised": true
+   },
+   "rollover": {
+    "count": 16776,
+    "median_pips": 4.5,
+    "assumed_pips": 5.6,
+    "recommended_pips": 5.6,
+    "raised": false
+   },
+   "sunday_open_friday_close": {
+    "count": 45279,
+    "median_pips": 2.1,
+    "assumed_pips": 4.2,
+    "recommended_pips": 4.2,
+    "raised": false
+   }
+  }
+ },
+ "NZD_USD": {
+  "schedule": {
+   "tokyo": 2.1,
+   "london": 1.6,
+   "new_york": 1.6,
+   "rollover": 5.6,
+   "sunday_open_friday_close": 4.2
+  },
+  "detail": {
+   "tokyo": {
+    "count": 210503,
+    "median_pips": 1.6,
+    "assumed_pips": 2.1,
+    "recommended_pips": 2.1,
+    "raised": false
+   },
+   "london": {
+    "count": 154596,
+    "median_pips": 1.6,
+    "assumed_pips": 1.4,
+    "recommended_pips": 1.6,
+    "raised": true
+   },
+   "new_york": {
+    "count": 285144,
+    "median_pips": 1.6,
+    "assumed_pips": 1.4,
+    "recommended_pips": 1.6,
+    "raised": true
+   },
+   "rollover": {
+    "count": 16058,
+    "median_pips": 4.6,
+    "assumed_pips": 5.6,
+    "recommended_pips": 5.6,
+    "raised": false
+   },
+   "sunday_open_friday_close": {
+    "count": 44591,
+    "median_pips": 1.7,
+    "assumed_pips": 4.2,
+    "recommended_pips": 4.2,
+    "raised": false
+   }
+  }
+ },
+ "EUR_GBP": {
+  "schedule": {
+   "tokyo": 2.25,
+   "london": 1.5,
+   "new_york": 1.5,
+   "rollover": 6.1,
+   "sunday_open_friday_close": 4.5
+  },
+  "detail": {
+   "tokyo": {
+    "count": 206224,
+    "median_pips": 1.6,
+    "assumed_pips": 2.25,
+    "recommended_pips": 2.25,
+    "raised": false
+   },
+   "london": {
+    "count": 156578,
+    "median_pips": 1.5,
+    "assumed_pips": 1.5,
+    "recommended_pips": 1.5,
+    "raised": false
+   },
+   "new_york": {
+    "count": 293247,
+    "median_pips": 1.5,
+    "assumed_pips": 1.5,
+    "recommended_pips": 1.5,
+    "raised": false
+   },
+   "rollover": {
+    "count": 17794,
+    "median_pips": 6.1,
+    "assumed_pips": 6.0,
+    "recommended_pips": 6.1,
+    "raised": true
+   },
+   "sunday_open_friday_close": {
+    "count": 45099,
+    "median_pips": 1.8,
+    "assumed_pips": 4.5,
+    "recommended_pips": 4.5,
+    "raised": false
+   }
+  }
+ },
+ "EUR_JPY": {
+  "schedule": {
+   "tokyo": 3.3,
+   "london": 2.2,
+   "new_york": 2.2,
+   "rollover": 8.8,
+   "sunday_open_friday_close": 6.6
+  },
+  "detail": {
+   "tokyo": {
+    "count": 214969,
+    "median_pips": 1.8,
+    "assumed_pips": 3.3,
+    "recommended_pips": 3.3,
+    "raised": false
+   },
+   "london": {
+    "count": 156478,
+    "median_pips": 1.8,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.2,
+    "raised": false
+   },
+   "new_york": {
+    "count": 294715,
+    "median_pips": 1.8,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.2,
+    "raised": false
+   },
+   "rollover": {
+    "count": 17918,
+    "median_pips": 7.7,
+    "assumed_pips": 8.8,
+    "recommended_pips": 8.8,
+    "raised": false
+   },
+   "sunday_open_friday_close": {
+    "count": 46390,
+    "median_pips": 2.0,
+    "assumed_pips": 6.6,
+    "recommended_pips": 6.6,
+    "raised": false
+   }
+  }
+ },
+ "EUR_CHF": {
+  "schedule": {
+   "tokyo": 2.7,
+   "london": 1.8,
+   "new_york": 1.8,
+   "rollover": 9.0,
+   "sunday_open_friday_close": 5.4
+  },
+  "detail": {
+   "tokyo": {
+    "count": 200422,
+    "median_pips": 1.8,
+    "assumed_pips": 2.7,
+    "recommended_pips": 2.7,
+    "raised": false
+   },
+   "london": {
+    "count": 155846,
+    "median_pips": 1.6,
+    "assumed_pips": 1.8,
+    "recommended_pips": 1.8,
+    "raised": false
+   },
+   "new_york": {
+    "count": 289516,
+    "median_pips": 1.6,
+    "assumed_pips": 1.8,
+    "recommended_pips": 1.8,
+    "raised": false
+   },
+   "rollover": {
+    "count": 16273,
+    "median_pips": 9.0,
+    "assumed_pips": 7.2,
+    "recommended_pips": 9.0,
+    "raised": true
+   },
+   "sunday_open_friday_close": {
+    "count": 43341,
+    "median_pips": 2.0,
+    "assumed_pips": 5.4,
+    "recommended_pips": 5.4,
+    "raised": false
+   }
+  }
+ },
+ "GBP_JPY": {
+  "schedule": {
+   "tokyo": 3.3,
+   "london": 2.7,
+   "new_york": 2.7,
+   "rollover": 12.5,
+   "sunday_open_friday_close": 6.6
+  },
+  "detail": {
+   "tokyo": {
+    "count": 218702,
+    "median_pips": 2.9,
+    "assumed_pips": 3.3,
+    "recommended_pips": 3.3,
+    "raised": false
+   },
+   "london": {
+    "count": 156840,
+    "median_pips": 2.7,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.7,
+    "raised": true
+   },
+   "new_york": {
+    "count": 299891,
+    "median_pips": 2.7,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.7,
+    "raised": true
+   },
+   "rollover": {
+    "count": 20511,
+    "median_pips": 12.5,
+    "assumed_pips": 8.8,
+    "recommended_pips": 12.5,
+    "raised": true
+   },
+   "sunday_open_friday_close": {
+    "count": 48026,
+    "median_pips": 3.2,
+    "assumed_pips": 6.6,
+    "recommended_pips": 6.6,
+    "raised": false
+   }
+  }
+ },
+ "AUD_JPY": {
+  "schedule": {
+   "tokyo": 3.3,
+   "london": 2.2,
+   "new_york": 2.2,
+   "rollover": 8.8,
+   "sunday_open_friday_close": 6.6
+  },
+  "detail": {
+   "tokyo": {
+    "count": 218397,
+    "median_pips": 1.7,
+    "assumed_pips": 3.3,
+    "recommended_pips": 3.3,
+    "raised": false
+   },
+   "london": {
+    "count": 156562,
+    "median_pips": 1.6,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.2,
+    "raised": false
+   },
+   "new_york": {
+    "count": 299081,
+    "median_pips": 1.7,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.2,
+    "raised": false
+   },
+   "rollover": {
+    "count": 22408,
+    "median_pips": 6.2,
+    "assumed_pips": 8.8,
+    "recommended_pips": 8.8,
+    "raised": false
+   },
+   "sunday_open_friday_close": {
+    "count": 48158,
+    "median_pips": 1.9,
+    "assumed_pips": 6.6,
+    "recommended_pips": 6.6,
+    "raised": false
+   }
+  }
+ },
+ "NZD_JPY": {
+  "schedule": {
+   "tokyo": 3.3,
+   "london": 2.2,
+   "new_york": 2.2,
+   "rollover": 8.8,
+   "sunday_open_friday_close": 6.6
+  },
+  "detail": {
+   "tokyo": {
+    "count": 219358,
+    "median_pips": 2.1,
+    "assumed_pips": 3.3,
+    "recommended_pips": 3.3,
+    "raised": false
+   },
+   "london": {
+    "count": 156878,
+    "median_pips": 2.0,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.2,
+    "raised": false
+   },
+   "new_york": {
+    "count": 299604,
+    "median_pips": 2.1,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.2,
+    "raised": false
+   },
+   "rollover": {
+    "count": 22641,
+    "median_pips": 8.3,
+    "assumed_pips": 8.8,
+    "recommended_pips": 8.8,
+    "raised": false
+   },
+   "sunday_open_friday_close": {
+    "count": 48347,
+    "median_pips": 2.4,
+    "assumed_pips": 6.6,
+    "recommended_pips": 6.6,
+    "raised": false
+   }
+  }
+ },
+ "EUR_AUD": {
+  "schedule": {
+   "tokyo": 3.3,
+   "london": 2.3,
+   "new_york": 2.4,
+   "rollover": 10.9,
+   "sunday_open_friday_close": 6.6
+  },
+  "detail": {
+   "tokyo": {
+    "count": 216008,
+    "median_pips": 2.4,
+    "assumed_pips": 3.3,
+    "recommended_pips": 3.3,
+    "raised": false
+   },
+   "london": {
+    "count": 156450,
+    "median_pips": 2.3,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.3,
+    "raised": true
+   },
+   "new_york": {
+    "count": 296101,
+    "median_pips": 2.4,
+    "assumed_pips": 2.2,
+    "recommended_pips": 2.4,
+    "raised": true
+   },
+   "rollover": {
+    "count": 18925,
+    "median_pips": 10.9,
+    "assumed_pips": 8.8,
+    "recommended_pips": 10.9,
+    "raised": true
+   },
+   "sunday_open_friday_close": {
+    "count": 46926,
+    "median_pips": 2.7,
+    "assumed_pips": 6.6,
+    "recommended_pips": 6.6,
+    "raised": false
+   }
+  }
+ },
+ "GBP_AUD": {
+  "schedule": {
+   "tokyo": 3.3,
+   "london": 3.0,
+   "new_york": 3.1,
+   "rollover": 15.0,
+   "sunday_open_friday_close": 6.6
+  },
+  "detail": {
+   "tokyo": {
+    "count": 219454,
+    "median_pips": 3.3,
+    "assumed_pips": 3.3,
+    "recommended_pips": 3.3,
+    "raised": false
+   },
+   "london": {
+    "count": 156880,
+    "median_pips": 3.0,
+    "assumed_pips": 2.2,
+    "recommended_pips": 3.0,
+    "raised": true
+   },
+   "new_york": {
+    "count": 300860,
+    "median_pips": 3.1,
+    "assumed_pips": 2.2,
+    "recommended_pips": 3.1,
+    "raised": true
+   },
+   "rollover": {
+    "count": 20889,
+    "median_pips": 15.0,
+    "assumed_pips": 8.8,
+    "recommended_pips": 15.0,
+    "raised": true
+   },
+   "sunday_open_friday_close": {
+    "count": 47967,
+    "median_pips": 3.9,
+    "assumed_pips": 6.6,
+    "recommended_pips": 6.6,
+    "raised": false
+   }
+  }
+ }
+}

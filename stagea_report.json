@@ -1,0 +1,258 @@
+{
+ "study": "shadow Stage A one-shot, frozen 2026-12-24",
+ "threshold": 0.11122641368671908,
+ "pairs": {
+  "USD_JPY": {
+   "events_total": 264,
+   "events_in_period": 264,
+   "excluded_sealed_tail": 0,
+   "censored": 1,
+   "labelled": 263,
+   "pair": "USD_JPY",
+   "m1_bars": 5380756,
+   "eligible_1h_bars": 87799
+  },
+  "USD_CHF": {
+   "events_total": 259,
+   "events_in_period": 259,
+   "excluded_sealed_tail": 0,
+   "censored": 0,
+   "labelled": 259,
+   "pair": "USD_CHF",
+   "m1_bars": 5007835,
+   "eligible_1h_bars": 74793
+  },
+  "USD_CAD": {
+   "events_total": 224,
+   "events_in_period": 224,
+   "excluded_sealed_tail": 0,
+   "censored": 0,
+   "labelled": 224,
+   "pair": "USD_CAD",
+   "m1_bars": 5310504,
+   "eligible_1h_bars": 85864
+  },
+  "NZD_USD": {
+   "events_total": 246,
+   "events_in_period": 246,
+   "excluded_sealed_tail": 0,
+   "censored": 0,
+   "labelled": 246,
+   "pair": "NZD_USD",
+   "m1_bars": 5293938,
+   "eligible_1h_bars": 85777
+  },
+  "EUR_GBP": {
+   "events_total": 120,
+   "events_in_period": 120,
+   "excluded_sealed_tail": 0,
+   "censored": 0,
+   "labelled": 120,
+   "pair": "EUR_GBP",
+   "m1_bars": 5357040,
+   "eligible_1h_bars": 87225
+  },
+  "EUR_JPY": {
+   "events_total": 300,
+   "events_in_period": 300,
+   "excluded_sealed_tail": 0,
+   "censored": 1,
+   "labelled": 299,
+   "pair": "EUR_JPY",
+   "m1_bars": 5484569,
+   "eligible_1h_bars": 90682
+  },
+  "EUR_CHF": {
+   "events_total": 89,
+   "events_in_period": 89,
+   "excluded_sealed_tail": 0,
+   "censored": 0,
+   "labelled": 89,
+   "pair": "EUR_CHF",
+   "m1_bars": 5130158,
+   "eligible_1h_bars": 79627
+  },
+  "GBP_JPY": {
+   "events_total": 352,
+   "events_in_period": 352,
+   "excluded_sealed_tail": 0,
+   "censored": 1,
+   "labelled": 351,
+   "pair": "GBP_JPY",
+   "m1_bars": 5561409,
+   "eligible_1h_bars": 92537
+  },
+  "AUD_JPY": {
+   "events_total": 198,
+   "events_in_period": 198,
+   "excluded_sealed_tail": 0,
+   "censored": 0,
+   "labelled": 198,
+   "pair": "AUD_JPY",
+   "m1_bars": 5551226,
+   "eligible_1h_bars": 92490
+  },
+  "NZD_JPY": {
+   "events_total": 150,
+   "events_in_period": 150,
+   "excluded_sealed_tail": 0,
+   "censored": 0,
+   "labelled": 150,
+   "pair": "NZD_JPY",
+   "m1_bars": 5555818,
+   "eligible_1h_bars": 92577
+  },
+  "EUR_AUD": {
+   "events_total": 326,
+   "events_in_period": 326,
+   "excluded_sealed_tail": 0,
+   "censored": 0,
+   "labelled": 326,
+   "pair": "EUR_AUD",
+   "m1_bars": 5478713,
+   "eligible_1h_bars": 90438
+  },
+  "GBP_AUD": {
+   "events_total": 345,
+   "events_in_period": 345,
+   "excluded_sealed_tail": 0,
+   "censored": 0,
+   "labelled": 345,
+   "pair": "GBP_AUD",
+   "m1_bars": 5523980,
+   "eligible_1h_bars": 91428
+  }
+ },
+ "per_pair_endpoint": {
+  "USD_JPY": {
+   "eligible": 263,
+   "taken": 60,
+   "coverage": 0.2281,
+   "mean_net_r_1x_taken": 0.1,
+   "mean_net_r_2x_taken": -0.0088,
+   "endpoint_2x_per_eligible": -0.001997,
+   "rule_alone_endpoint_2x": -0.039691
+  },
+  "USD_CHF": {
+   "eligible": 259,
+   "taken": 52,
+   "coverage": 0.2008,
+   "mean_net_r_1x_taken": -0.1934,
+   "mean_net_r_2x_taken": -0.3096,
+   "endpoint_2x_per_eligible": -0.062164,
+   "rule_alone_endpoint_2x": -0.247363
+  },
+  "USD_CAD": {
+   "eligible": 224,
+   "taken": 82,
+   "coverage": 0.3661,
+   "mean_net_r_1x_taken": -0.2688,
+   "mean_net_r_2x_taken": -0.3841,
+   "endpoint_2x_per_eligible": -0.140611,
+   "rule_alone_endpoint_2x": -0.221883
+  },
+  "NZD_USD": {
+   "eligible": 246,
+   "taken": 48,
+   "coverage": 0.1951,
+   "mean_net_r_1x_taken": 0.1875,
+   "mean_net_r_2x_taken": 0.0794,
+   "endpoint_2x_per_eligible": 0.015487,
+   "rule_alone_endpoint_2x": -0.354455
+  },
+  "EUR_GBP": {
+   "eligible": 120,
+   "taken": 22,
+   "coverage": 0.1833,
+   "mean_net_r_1x_taken": -0.0459,
+   "mean_net_r_2x_taken": -0.1804,
+   "endpoint_2x_per_eligible": -0.033069,
+   "rule_alone_endpoint_2x": -0.303339
+  },
+  "EUR_JPY": {
+   "eligible": 299,
+   "taken": 109,
+   "coverage": 0.3645,
+   "mean_net_r_1x_taken": -0.1198,
+   "mean_net_r_2x_taken": -0.2389,
+   "endpoint_2x_per_eligible": -0.087099,
+   "rule_alone_endpoint_2x": -0.250905
+  },
+  "EUR_CHF": {
+   "eligible": 89,
+   "taken": 35,
+   "coverage": 0.3933,
+   "mean_net_r_1x_taken": -0.3176,
+   "mean_net_r_2x_taken": -0.431,
+   "endpoint_2x_per_eligible": -0.169482,
+   "rule_alone_endpoint_2x": -0.274343
+  },
+  "GBP_JPY": {
+   "eligible": 351,
+   "taken": 104,
+   "coverage": 0.2963,
+   "mean_net_r_1x_taken": 0.0081,
+   "mean_net_r_2x_taken": -0.114,
+   "endpoint_2x_per_eligible": -0.033788,
+   "rule_alone_endpoint_2x": -0.127153
+  },
+  "AUD_JPY": {
+   "eligible": 198,
+   "taken": 65,
+   "coverage": 0.3283,
+   "mean_net_r_1x_taken": 0.1164,
+   "mean_net_r_2x_taken": -0.0173,
+   "endpoint_2x_per_eligible": -0.005672,
+   "rule_alone_endpoint_2x": -0.141926
+  },
+  "NZD_JPY": {
+   "eligible": 150,
+   "taken": 39,
+   "coverage": 0.26,
+   "mean_net_r_1x_taken": 0.0935,
+   "mean_net_r_2x_taken": -0.0559,
+   "endpoint_2x_per_eligible": -0.014547,
+   "rule_alone_endpoint_2x": -0.243939
+  },
+  "EUR_AUD": {
+   "eligible": 326,
+   "taken": 97,
+   "coverage": 0.2975,
+   "mean_net_r_1x_taken": 0.0202,
+   "mean_net_r_2x_taken": -0.097,
+   "endpoint_2x_per_eligible": -0.028849,
+   "rule_alone_endpoint_2x": -0.189955
+  },
+  "GBP_AUD": {
+   "eligible": 345,
+   "taken": 70,
+   "coverage": 0.2029,
+   "mean_net_r_1x_taken": 0.1985,
+   "mean_net_r_2x_taken": 0.0794,
+   "endpoint_2x_per_eligible": 0.016106,
+   "rule_alone_endpoint_2x": -0.140015
+  }
+ },
+ "result": {
+  "eligible": 2870,
+  "taken": 783,
+  "coverage": 0.2728,
+  "mean_net_r_1x_taken": -0.0184,
+  "mean_net_r_2x_taken": -0.1385,
+  "endpoint_2x_per_eligible": -0.037777,
+  "rule_alone_endpoint_2x": -0.197489
+ },
+ "placebo": {
+  "reps": 9999,
+  "seed": 42,
+  "observed_endpoint_2x": -0.037777,
+  "placebo_p95": -0.034668,
+  "placebo_median": -0.053553,
+  "p_value": 0.0852,
+  "above_p95": false
+ },
+ "pass_rule": "endpoint>0 at 2x AND taken>=200 AND above p95",
+ "verdict": "STAGE A FAIL \u2014 HARD KILL",
+ "hard_kill_note": "Fail = permanent stop both generators, no rescue variants/subsets/tweaks. Pass authorizes only fresh replication; no capital.",
+ "note": "Research labels on mid prices, calibrated spreads. Not investment advice."
+}
