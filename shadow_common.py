@@ -97,7 +97,12 @@ def score(model, events) -> list[float]:
                for c in model.classes_]
     out = []
     for row, e in zip(raw, events):
-        probs = {cls: float(row[j]) for j, cls in enumerate(classes)}
+        if isinstance(row, (int, float)) or getattr(row, "ndim", 1) == 0:
+            # LightGBM Booster binary objective: scalar P(classes[1]).
+            p1 = float(row)
+            probs = {classes[0]: 1.0 - p1, classes[1]: p1}
+        else:
+            probs = {cls: float(row[j]) for j, cls in enumerate(classes)}
         out.append(gen2.expected_r(probs, e.cost_r_2x))
     return out
 
