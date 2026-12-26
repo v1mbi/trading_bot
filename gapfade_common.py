@@ -78,7 +78,14 @@ def load_m1(path) -> list[Bar]:
                 row["time"].replace("Z", "+00:00"))
             bars.append(Bar(ts, float(row["open"]), float(row["high"]),
                             float(row["low"]), float(row["close"])))
-    bars.sort(key=lambda b: b.ts)
+    # Reject, never silently repair: a duplicated month appended after a
+    # crash/resume (rows flushed before checkpoint saved) must stop the
+    # audit/scorer, not quietly double-count bars.
+    for prev, cur in zip(bars, bars[1:]):
+        if cur.ts <= prev.ts:
+            raise ValueError(
+                f"duplicate/out-of-order bar {cur.ts.isoformat()} "
+                f"after {prev.ts.isoformat()} in {path}")
     return bars
 
 
@@ -195,7 +202,11 @@ def settle(event: Event, bars: list[Bar], spread_points: float):
         hit_t = bar.h >= target if event.side > 0 else bar.l <= target
         hit_s = bar.l <= stop if event.side > 0 else bar.h >= stop
         if hit_s:  # ambiguous same-minute counts as stop (conservative)
-            outcome, exit_ts, exit_price = "stop", bar.ts, stop
+            # Gap-through: a bar opening beyond the stop fills at that
+            # open, not at the stop - booking the stop would flatter R.
+            gapped = bar.o < stop if event.side > 0 else bar.o > stop
+            outcome, exit_ts = "stop", bar.ts
+            exit_price = bar.o if gapped else stop
             break
         if hit_t:
             outcome, exit_ts, exit_price = "target", bar.ts, target
