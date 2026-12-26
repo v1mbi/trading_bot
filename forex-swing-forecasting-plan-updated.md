@@ -1,8 +1,8 @@
-<!-- Text edition of the slim governing plan (31 pages), 2026-12-25. PDF is formatted original. 123-page archive recoverable via git tag plan-123pp-final. -->
+<!-- Text edition of the slim governing plan, updated 2026-12-26 with the index gap-fade verdict. PDF is formatted original. 123-page archive recoverable via git tag plan-123pp-final. -->
 
 # Forex Swing Forecasting ML Project Plan — Slim Governing Edition
 
-**Final verdict edition, slimmed 25 December 2026 at iyeni's instruction.** This document replaces the 123-page final verdict edition as the single governing source. The full 123-page text is archived locally as `forex-swing-forecasting-plan-archive-123pp.pdf` / `.md` and is recoverable from the git tag `plan-123pp-final` in `v1mbi/trading_bot` (tag to be applied by the parent/iyeni; see §16). Nothing in the slimming changes any result, gate, verdict, or stop term. Material was removed because it specified strategies that have been falsified, or systems that were never built and are no longer authorised — keeping their detailed specifications in a governing document invites resurrection by small tweaks on examined data, which the hard-kill terms forbid.
+**Final verdict edition, slimmed 25 December 2026 at iyeni's instruction; index gap-fade verdict recorded 26 December 2026.** This document replaces the 123-page final verdict edition as the single governing source. The full 123-page text is archived locally as `forex-swing-forecasting-plan-archive-123pp.pdf` / `.md` and is recoverable from the git tag `plan-123pp-final` in `v1mbi/trading_bot` (tag to be applied by the parent/iyeni; see §16). Nothing in the slimming changes any result, gate, verdict, or stop term. Material was removed because it specified strategies that have been falsified, or systems that were never built and are no longer authorised — keeping their detailed specifications in a governing document invites resurrection by small tweaks on examined data, which the hard-kill terms forbid.
 
 **Research and education only. Not investment advice. No capital is authorised under any outcome of this programme.**
 
@@ -10,24 +10,25 @@
 
 ## Contents
 
-1. Status register — falsified, unbuilt, retained
-2. Final evidence and verdict
-3. Tombstone: Generator #1, trend-pullback meta-model
-4. Tombstone: Generator #2, volatility-compression breakout, and shadow Stage A
-5. Design lessons for a fresh study
-6. Reusable harness I — data audit and canonical dataset
-7. Reusable harness II — labelling, fills, and costs
-8. Reusable harness III — leakage control, splits, baselines, placebo
-9. Reusable harness IV — pre-registration, trial accounting, gates, kill rules
-10. Governing contracts, distilled
-11. Decision and override log, compressed
-12. Artefact and script inventory
-13. Pre-registration template for a fresh study
-14. Recognition list — resurrection variants that remain forbidden
-15. Glossary
-16. Reopening conditions, the separate index study, and changelog
+1. Status register — falsified, unbuilt, retained  
+2. Final evidence and verdict  
+3. Tombstone: Generator #1, trend-pullback meta-model  
+4. Tombstone: Generator #2, volatility-compression breakout, and shadow Stage A  
+4A. Tombstone: Equity-index overnight-gap fade  
+5. Design lessons for a fresh study  
+6. Reusable harness I — data audit and canonical dataset  
+7. Reusable harness II — labelling, fills, and costs  
+8. Reusable harness III — leakage control, splits, baselines, placebo  
+9. Reusable harness IV — pre-registration, trial accounting, gates, kill rules  
+10. Governing contracts, distilled  
+11. Decision and override log, compressed  
+12. Artefact and script inventory  
+13. Pre-registration template for a fresh study  
+14. Recognition list — resurrection variants that remain forbidden  
+15. Glossary  
+16. Reopening conditions, the closed index study, and changelog  
 
-**How to read this document.** Sections 1–4 are the record: what was tested, what happened, and what is permanently stopped. Section 5 is lessons that may inform the design of a future fresh study, stated in advance; it authorises nothing by itself. Sections 6–10 are the reusable validation harness, retained because it is the programme's durable asset and transfers intact to any future pre-registered study. Sections 11–16 record who decided what, and the only conditions under which trading research may reopen. If any earlier edition, appendix, debate report, or script comment conflicts with this document, this document governs; the archive is evidence, not authority.
+**How to read this document.** Sections 1–4A are the record: what was tested, what happened, and what is permanently stopped. Section 5 is lessons that may inform the design of a future fresh study, stated in advance; it authorises nothing by itself. Sections 6–10 are the reusable validation harness, retained because it is the programme's durable asset and transfers intact to any future pre-registered study. Sections 11–16 record who decided what, and the only conditions under which trading research may reopen. If any earlier edition, appendix, debate report, or script comment conflicts with this document, this document governs; the archive is evidence, not authority.
 
 ---
 
@@ -46,9 +47,9 @@ The distinction in this register matters. A falsified idea was tested under pre-
 | 4H challenger timeframe, BER/BP features | **Dormant / undefined, removed** | 4H was a pre-registered challenger never promoted; BER/BP were never formally defined and remain excluded from any future design until specified and ablated. |
 | Validation harness (§§6–10) | **Retained, governing** | Data audit, labelling, cost model, leakage control, placebo, pre-registration, trial accounting, kill rules. |
 | Sealed 2025 holdout | **Sealed, untouched** | Never trained on, never tested on, never opened. Remains sealed. |
-| Equity-index overnight-gap fade | **Separate fresh study** | Pre-registered 2026-12-25 before any index download; governed by its own document, not this plan (§16). |
+| Equity-index overnight-gap fade | **Falsified, hard kill; study closed** | Pre-registered 2026-12-25 before any index download. Blind audit passed 8/8; one-shot test failed 2026-12-26: 23,828 taken, mean −0.109R at 1× / −0.247R at 2×, placebo p=1.0. No subsets or rescue variants (§4A). |
 
-Two consequences follow from the register. First, no parameter, threshold, pair subset, coverage level, barrier geometry, or feature set from either dead generator may be re-tested on data already examined in this programme, under any name. The tombstones in §§3–4 exist precisely so a killed variant returning in new clothing can be recognised. Second, Model 2 and Kronos may not be cited as remedies for the failures above: an overlay refines an edge, it does not manufacture one, and both were gated behind base-signal evidence that never arrived. If either is ever revisited, it enters as a fresh pre-registered hypothesis on untouched data, with its own kill rule — not as a continuation of this programme.
+Two consequences follow from the register. First, no parameter, threshold, pair subset, coverage level, barrier geometry, or feature set from either dead generator may be re-tested on data already examined in this programme, under any name. The tombstones in §§3–4A exist precisely so a killed variant returning in new clothing can be recognised. Second, Model 2 and Kronos may not be cited as remedies for the failures above: an overlay refines an edge, it does not manufacture one, and both were gated behind base-signal evidence that never arrived. If either is ever revisited, it enters as a fresh pre-registered hypothesis on untouched data, with its own kill rule — not as a continuation of this programme.
 
 ---
 
@@ -149,6 +150,31 @@ Stage A is retained in detail because it is the programme's methodological high 
 
 ---
 
+## 4A. Tombstone: Equity-index overnight-gap fade
+
+**Hypothesis and frozen design.** Overnight gaps in equity indices, formed in thin liquidity, overshoot; when cash-market liquidity returns, price partially reverses toward the prior cash close. The study was pre-registered on 2026-12-25, before any index download, as a fresh mechanism-first test distinct from both dead FX generators. Eight OANDA index CFDs were used — NAS100, SPX500, US30, DE30, FR40, UK100, JP225, and AU200 — across US, European, UK, Japanese, and Australian sessions, with local cash-open times handled through named timezones and daylight-saving rules. The frozen rule made its decision sixty minutes after local cash open: if an index remained displaced by more than 0.5×ATR(14, 1H) from its prior cash close, fade the displacement toward that close. Barriers were +1.5×ATR target and −1×ATR stop, with a 24-trading-hour timeout, ambiguous touches counted conservatively, gap-through stops filled at the executable open under the guard patch applied before the scorer ran, and financing debited at 8% per year. The one-shot gate required at least 800 taken, mean net R greater than zero at 2× costs including financing, and placebo p<0.05. Failure was a hard kill, with no subsets or rescue variants.
+
+**Blind audit.** The audit passed **8/8** before any outcome was computed. Every index supplied 15.0 years of M1 history, with session coverage from 0.89 (AU200) to 0.99 (the three US indices). Raise-only bid/ask-calibrated spreads were SPX500 0.6, FR40 1.5, UK100 1.6, NAS100 2.0, DE30 2.0, US30 3.0, AU200 3.2, and JP225 8.0 points. Data supply, coverage, and instrument availability were therefore not the limiting factors; the study proceeded exactly as pre-registered.
+
+**One-shot result.** The scorer ran once and produced **23,828 taken** trades — nearly thirty times the minimum sample. The win rate was **38.0%**, below the 40.0% gross breakeven implied by +1.5/−1 geometry before costs. Mean net R was **−0.109R at 1× costs** and **−0.247R at 2× costs**, with sign-flip placebo **p=1.0**. **Verdict: FAIL — HARD KILL.** Unlike the FX generators, this hypothesis did not merely survive unstressed costs and die under the 2× survival bar; it lost money at 1×, so cost stress was not the deciding factor.
+
+Every index was negative even at 1× costs, leaving no legitimate subset to rescue:
+
+| Index | Taken | Mean R, 1× | Mean R, 2× |
+|---|---:|---:|---:|
+| NAS100 | 3,106 | −0.147 | −0.338 |
+| SPX500 | 3,095 | −0.082 | −0.231 |
+| US30 | 3,153 | −0.046 | −0.138 |
+| DE30 | 2,894 | −0.054 | −0.123 |
+| FR40 | 2,856 | −0.071 | −0.168 |
+| UK100 | 2,954 | −0.086 | −0.192 |
+| JP225 | 2,917 | −0.160 | −0.314 |
+| AU200 | 2,853 | −0.235 | −0.474 |
+
+**Closure.** The study is closed under its pre-registered terms: no subset or variant selected from these outcomes may be retested on the same index history. On 2026-12-26 iyeni chose to close it out, with **no new study yet**. Future work must begin as a fresh pre-registered hypothesis on untouched data.
+
+---
+
 ## 5. Design lessons for a fresh study
 
 These lessons may inform the design of a future study **stated in advance**. They may not be tuned, subset-validated, or parameter-selected on data this programme has examined. Any use requires a fresh pre-registered hypothesis on untouched data, its own kill rule, and the same 2× survival gate. Win rate is a diagnostic, not the objective: at 2:1 geometry the programme reached roughly 37% against 41.3% breakeven at 2×, and mechanically raising win rate by narrowing targets raises breakeven faster. The endpoint remains mean net R per eligible opportunity at 2× costs.
@@ -163,7 +189,7 @@ These lessons may inform the design of a future study **stated in advance**. The
 
 **Lesson 5 — mechanism features over technical features.** Thirty-five technical features ranked weakly (placebo p=0.085 on unseen pairs); that is close to their ceiling. Features with an economic reason to predict — rate differentials, positioning, session flows, forced-trading calendars — start from a mechanism: someone on the other side who must trade. A fresh hypothesis should name that counterparty in the pre-registration.
 
-**What not to do.** No bigger models, neural overlays, or foundation models as a remedy for a negative base signal; they enlarge the search space and manufacture apparent improvement. Trying roughly a hundred variants on examined data inflates the best result by about two and a half standard errors — at Stage A's precision, almost exactly the win-rate gap that needed closing, with no edge at all. No threshold, pair, barrier, or coverage tuning on examined data. No reopening sealed 2025 to adjudicate a design choice. The equity-index gap-fade study (§12) is the correct form: distinct mechanism, untouched instruments, frozen rule, blind audit before outcomes, hard kill.
+**What not to do.** No bigger models, neural overlays, or foundation models as a remedy for a negative base signal; they enlarge the search space and manufacture apparent improvement. Trying roughly a hundred variants on examined data inflates the best result by about two and a half standard errors — at Stage A's precision, almost exactly the win-rate gap that needed closing, with no edge at all. No threshold, pair, barrier, or coverage tuning on examined data. No reopening sealed 2025 to adjudicate a design choice. The equity-index gap-fade study (§4A) had the correct form — distinct mechanism, untouched instruments, frozen rule, blind audit before outcomes, hard kill — and was nevertheless falsified decisively. Correct form does not create an edge; it prevents a false one from being believed.
 
 ### 5.1 Lessons quantified
 
@@ -187,7 +213,7 @@ The manifest is the contract between raw data and every later claim. Minimum fie
 
 ### 6.2 Session and calendar discipline
 
-Sessions are defined by local open and close in named timezones, with daylight-saving transitions handled by a timezone database, never by fixed UTC offsets. The decision-bar anchor, session boundaries for spread schedules, rollover windows, and weekend boundaries are all stated in the pre-registration and implemented once, in shared code, so the auditor, labeller, and scorer cannot disagree. Holidays are handled either by an explicit exchange calendar or by stale-bar detection — a session whose bars are absent or flat beyond a stated threshold produces no events — and the chosen method is recorded. The index study (§16) is the worked example of why this matters: eight indices across five timezones, both hemispheres' DST, and a rule defined relative to local cash open. A one-hour calendar error there does not add noise; it tests a different hypothesis. Session definitions also drive costs: the same trade entered at rollover paid three to four times the liquid spread in this programme, so session is simultaneously a calendar fact, a cost variable, and an eligibility gate.
+Sessions are defined by local open and close in named timezones, with daylight-saving transitions handled by a timezone database, never by fixed UTC offsets. The decision-bar anchor, session boundaries for spread schedules, rollover windows, and weekend boundaries are all stated in the pre-registration and implemented once, in shared code, so the auditor, labeller, and scorer cannot disagree. Holidays are handled either by an explicit exchange calendar or by stale-bar detection — a session whose bars are absent or flat beyond a stated threshold produces no events — and the chosen method is recorded. The closed index study (§4A) is the worked example of why this matters: eight indices across five timezones, both hemispheres' DST, and a rule defined relative to local cash open. A one-hour calendar error there does not add noise; it tests a different hypothesis. Session definitions also drive costs: the same trade entered at rollover paid three to four times the liquid spread in this programme, so session is simultaneously a calendar fact, a cost variable, and an eligibility gate.
 
 ### 6.3 Indicator definitions
 
@@ -326,6 +352,7 @@ Full detail is in `DECISIONS.md` and the archive. The compressed record:
 - **2026-12-24** — Revision rounds, frozen trend-pullback pseudocode, 15-fix amendment, broker-execution design (practice-only), evidence-logic section. Decision sheet confirmed by delegation ("you decide"): Gate 0B ≥360 clusters, trial budget 20, minimum taken 200, kill-by-silence, iyeni as seal holder. Evidence chain runs: Gate 0 pass with flags, calibration raise-only, outcome-blind diagnostic, v2 refreeze by delegation, Gate 0B pass (593), baselines negative, Model 1 trials 1–3, hard kill. Standing instruction set: five agents debate every decision needed from iyeni.
 - **2026-12-24, overrides** — Iyeni overrides a 3–1–1 stop vote for exactly one new generator (volatility-compression breakout); overrides a 3–2 stop vote for one blind loosening ladder (L5 accepted, 597 clusters); generator fails its alpha gate (103 taken, −0.0053R); overrides a 4–1 stop vote for the cross-sectional shadow study under pre-registered one-shot terms.
 - **2026-12-25** — Shadow Stage A fails on 12 untouched pairs (783 taken, −0.0378R, placebo p=0.085). Five-agent debate votes 5–0 stop; iyeni accepts. Final verdict recorded (§0E of the archive). Design lessons added at iyeni's request (§0F). Fresh equity-index gap-fade study pre-registered as a separate programme. Plan slimmed to this governing edition at iyeni's instruction, archive preserved; Model 2 and Kronos removed as unbuilt, by iyeni's choice, recoverable from the archive/tag.
+- **2026-12-26** — Equity-index overnight-gap fade blind audit passes 8/8; one-shot test fails (23,828 taken, 38.0% win rate, −0.109R at 1× / −0.247R at 2×, placebo p=1.0). Hard kill; all eight indices negative at 1×. Iyeni chooses to record the verdict and close the study, with no new study yet.
 
 The pattern in this log is the governance working as intended: recommendations to stop were made plainly, overrides were iyeni's to make and were recorded as such, each override bought exactly one honest test under tighter terms, and the final stop was accepted when the cleanest test failed. Neither the gates nor the overrides were ever silently rewritten after a result.
 
@@ -349,7 +376,7 @@ Retained artefacts, so the record can be audited and the harness reused without 
 | `model1.py`, `model1_report*.json` (trials 1–3) | Generator #1 and trial ledger | Tombstone; reports kept, no reruns for tuning |
 | `gen2.py`, `gen2_blind.json`, `gen2_ladder.json`, `gen2_report.json` | Generator #2, ladder, alpha gate | Tombstone; reports kept |
 | `PREREGISTRATION.md`, `freeze.py`, `download_pairs.py`, `stagea.py`, `shadow_common.py`, `verify_stagea_inputs.py`, `stagea_report.json`, `stagea_spread_calibration.json`, `artefacts/shadow_v1/` | Shadow Stage 0/A protocol, frozen model, one-shot result | Tombstone; frozen artefact kept for audit |
-| `INDEX_GAPFADE_PREREGISTRATION.md`, `gapfade_common.py`, `download_indices.py`, `audit_indices.py`, `gapfade.py` | Separate fresh index study | Live, governed separately |
+| `INDEX_GAPFADE_PREREGISTRATION.md`, `gapfade_common.py`, `download_indices.py`, `audit_indices.py`, `gapfade.py`, `index_audit.json`, `gapfade_report.json` | Equity-index gap-fade pre-registration, blind audit, one-shot result | Tombstone; study closed, reports kept, no reruns for tuning |
 | Plan archive (123pp PDF/text), git tag `plan-123pp-final` | Full pre-slimming record | Evidence, not governing |
 | `DECISIONS.md` | Decision and override log | Retained, append-only |
 
@@ -388,8 +415,9 @@ The following are the same dead strategies in new clothing if applied to examine
 - A neural overlay, volatility-formula weighting, or foundation-model features added to either dead generator and evaluated on examined data.
 - Reopening sealed 2025 to check whether a variant "would have worked"; a single look converts it to examined data and destroys its only value.
 - Re-running Stage A pairs with a retrained model, new threshold, or excluded pairs. Stage A was one-shot; its result stands.
+- Equity-index gap fade with an altered gap threshold, decision delay, barrier geometry, timeout, session restriction, or index subset — including US30-only or any subset chosen because it was least negative. The gap-fade test was one-shot; its result stands.
 
-Conversely, the following are legitimate and encouraged: reusing the harness scripts for a fresh hypothesis; citing the tombstones and trial ledger; designing cost-first geometry for untouched instruments; and running the index gap-fade study under its own pre-registration. The line is not between ambition and caution. It is between designing before seeing outcomes and selecting after seeing them.
+Conversely, the following are legitimate and encouraged: reusing the harness scripts for a fresh hypothesis; citing the tombstones and trial ledger; designing cost-first geometry for untouched instruments; and proposing a genuinely fresh mechanism under a new pre-registration when iyeni chooses to reopen research. The line is not between ambition and caution. It is between designing before seeing outcomes and selecting after seeing them.
 
 ---
 
@@ -413,12 +441,12 @@ Conversely, the following are legitimate and encouraged: reusing the harness scr
 
 ---
 
-## 16. Reopening conditions, the separate index study, and changelog
+## 16. Reopening conditions, the closed index study, and changelog
 
 **Reopening.** Trading research under this plan's harness may reopen only as a fresh study: a new hypothesis with a named economic mechanism, stated in advance; untouched data; its own hashed pre-registration; sample scale adequate to its selectivity (§5, lesson 3); pass gate of endpoint >0 at 2× costs including financing, above placebo p95, with a pre-registered minimum taken count; hard kill on failure; and a pass authorising only fresh replication, not capital. Nothing on data examined by this programme — the original three pairs' 2010–2024 history, the twelve Stage A pairs, any subset, threshold, geometry, or feature variant of either dead generator — can satisfy these conditions. Sealed 2025 remains sealed and is not a resource for design decisions.
 
-**The index gap-fade study** is the first study under these conditions and is governed by its own pre-registration (`INDEX_GAPFADE_PREREGISTRATION.md`, frozen 2026-12-25 before any index download), not by this plan. In outline: equity-index overnight gaps formed in thin liquidity overshoot; one hour after local cash open, an index still displaced more than 0.5×ATR(14, 1H) from its prior cash close is faded toward that close, +1.5/−1×ATR barriers, 24-trading-hour timeout, financing debited, eight candidate index CFDs never previously downloaded, blind audit of coverage and spreads before any outcome is computed, abort without inspecting outcomes if fewer than five of eight indices pass, one-shot gate of at least 800 taken, mean net R >0 at 2× including financing, placebo p<0.05, failure a hard kill. It inherits the harness (§§6–10) and none of the dead generators' parameters.
+**The index gap-fade study** was the first study under these conditions and was governed by its own pre-registration (`INDEX_GAPFADE_PREREGISTRATION.md`, frozen 2026-12-25 before any index download). Its blind audit passed 8/8 and its one-shot test then failed decisively on 2026-12-26: 23,828 taken, 38.0% win rate, −0.109R at 1× and −0.247R at 2×, placebo p=1.0, every index negative at 1× (§4A). The hard kill fired and the study is closed, with no subsets or rescue variants. Iyeni has chosen no new study yet. The index history examined by that test is now examined data for any gap-fade variant and cannot be reused to select parameters.
 
-**Changelog.** 15-page original plan (iyeni, 2026-12-18) → merged editions through 34, 46–47, 53, 68, 71, 78, 91, 100, 104, 102, 105, 116, and 118 pages under successive agent revision rounds → 121-page final verdict edition (§0E, 2026-12-25) → 123 pages with design lessons (§0F) → this slim governing edition (2026-12-25). Removed in slimming: trend-pullback pseudocode and Generator #2 specification, parameter grids and tuning ranges, blind-ladder rung details, dead-model feature lists, Model 2 design including the 50 volatility formulas, Kronos material, broker-execution design, historical and superseded sections, and revision-mapping appendices. Retained: verdict and evidence, tombstones, lessons, harness, governing contracts, decision log, reopening conditions. The 123-page edition is archived locally (`forex-swing-forecasting-plan-archive-123pp.pdf` / `.md`) and recoverable from git tag `plan-123pp-final` once applied to `v1mbi/trading_bot`; the archive is evidence for audit and multiplicity accounting, and is not a governing document.
+**Changelog.** 15-page original plan (iyeni, 2026-12-18) → merged editions through 34, 46–47, 53, 68, 71, 78, 91, 100, 104, 102, 105, 116, and 118 pages under successive agent revision rounds → 121-page final verdict edition (§0E, 2026-12-25) → 123 pages with design lessons (§0F) → this slim governing edition (2026-12-25) → index gap-fade tombstone and closure recorded (2026-12-26). Removed in slimming: trend-pullback pseudocode and Generator #2 specification, parameter grids and tuning ranges, blind-ladder rung details, dead-model feature lists, Model 2 design including the 50 volatility formulas, Kronos material, broker-execution design, historical and superseded sections, and revision-mapping appendices. Retained: verdict and evidence, tombstones, lessons, harness, governing contracts, decision log, reopening conditions. The 123-page edition is archived locally (`forex-swing-forecasting-plan-archive-123pp.pdf` / `.md`) and recoverable from git tag `plan-123pp-final` once applied to `v1mbi/trading_bot`; the archive is evidence for audit and multiplicity accounting, and is not a governing document.
 
-**Closing note.** This programme set out to build a forecasting bot and instead built something more valuable first: a falsification machine that could be trusted. It audited its own data, raised its own costs, counted its own events blind, purged its own leakage, ran its own placebos, pre-registered its own kills, and then obeyed them — three times, including on instruments it had never seen. The strategies did not survive. The standard of evidence did, and it is the asset any future study starts with.
+**Closing note.** This programme set out to build a forecasting bot and instead built something more valuable first: a falsification machine that could be trusted. It audited its own data, raised its own costs, counted its own events blind, purged its own leakage, ran its own placebos, pre-registered its own kills, and then obeyed them — repeatedly, including on instruments it had never seen and, in the index gap-fade test, on a sample of 23,828 trades. The strategies did not survive. The standard of evidence did, and it is the asset any future study starts with.
