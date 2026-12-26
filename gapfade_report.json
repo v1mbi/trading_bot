@@ -1,0 +1,79 @@
+{
+ "study": "index overnight-gap fade, one-shot, frozen 2026-12-25",
+ "preregistration_sha256": "618de20b52d1240fb1f6c0251bcf2db6beef28c3b0e432bdd772f7c48a510502",
+ "per_index": {
+  "NAS100_USD": {
+   "events": 3107,
+   "taken": 3106,
+   "mean_net_r_1x": -0.14716279433197005,
+   "mean_net_r_2x": -0.33828502121314236,
+   "win_rate_target": 0.37572440437862203
+  },
+  "SPX500_USD": {
+   "events": 3097,
+   "taken": 3095,
+   "mean_net_r_1x": -0.08188651628901586,
+   "mean_net_r_2x": -0.23134169057894582,
+   "win_rate_target": 0.3948303715670436
+  },
+  "US30_USD": {
+   "events": 3154,
+   "taken": 3153,
+   "mean_net_r_1x": -0.04595777354782398,
+   "mean_net_r_2x": -0.13842214105162404,
+   "win_rate_target": 0.39613066920393275
+  },
+  "DE30_EUR": {
+   "events": 2894,
+   "taken": 2894,
+   "mean_net_r_1x": -0.05363592719490566,
+   "mean_net_r_2x": -0.12269184683527733,
+   "win_rate_target": 0.3818244644091223
+  },
+  "FR40_EUR": {
+   "events": 2857,
+   "taken": 2856,
+   "mean_net_r_1x": -0.0708576683158075,
+   "mean_net_r_2x": -0.16749853611126803,
+   "win_rate_target": 0.3788515406162465
+  },
+  "UK100_GBP": {
+   "events": 2955,
+   "taken": 2954,
+   "mean_net_r_1x": -0.08640397217323594,
+   "mean_net_r_2x": -0.19203699891841447,
+   "win_rate_target": 0.38388625592417064
+  },
+  "JP225_USD": {
+   "events": 2997,
+   "taken": 2917,
+   "mean_net_r_1x": -0.16018432280462686,
+   "mean_net_r_2x": -0.31436748425579514,
+   "win_rate_target": 0.36784367500857046
+  },
+  "AU200_AUD": {
+   "events": 2861,
+   "taken": 2853,
+   "mean_net_r_1x": -0.2346292299320692,
+   "mean_net_r_2x": -0.47429483918642185,
+   "win_rate_target": 0.3561163687346653
+  }
+ },
+ "taken": 23828,
+ "outcome_mix": {
+  "target": 9048,
+  "stop": 14414,
+  "timeout": 366
+ },
+ "win_rate_target": 0.37972133624307536,
+ "mean_net_r_1x": -0.10932161060663607,
+ "mean_net_r_2x": -0.24651910632108084,
+ "placebo_sign_flip_p": 1.0,
+ "gate": {
+  "taken_at_least_800": true,
+  "mean_2x_positive": false,
+  "placebo_p_below_0.05": false
+ },
+ "verdict": "FAIL - HARD KILL",
+ "note": "Mid-price research labels, calibrated/assumed spreads, 8% financing debit. Pass authorizes only fresh replication; no capital. Not investment advice."
+}
