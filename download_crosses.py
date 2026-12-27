@@ -9,15 +9,26 @@ local config.py beside this script (gitignored, never committed).
 Resumable: monthly chunks, atomic checkpoint, crash-safe resume that
 drops uncheckpointed rows and re-fetches that month whole; duplicate
 timestamps within a fetch raise instead of silently double-counting.
-  python download_crosses.py [--dry-run] [--instruments EUR_NZD,...]
+
+Multithreaded: instruments download in parallel (--workers, default 4),
+each with its own API client and CSV; the shared checkpoint is guarded
+by a lock and written atomically. A global rate limiter paces requests
+across all workers, and a 429 / "insufficient authorization" response
+puts every worker into a shared exponential-backoff cooldown instead of
+each thread hammering the API independently.
+  python download_crosses.py [--dry-run] [--workers 4]
+                             [--instruments EUR_NZD,...]
 """
 from __future__ import annotations
 
 import argparse
 import json
 import os
+import random
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -28,6 +39,13 @@ CROSSES = [
     "USD_SGD", "USD_HKD", "USD_ZAR", "USD_MXN",
 ]
 START, END = date(2010, 1, 1), date(2025, 1, 1)  # END exclusive
+
+_print_lock = threading.Lock()
+
+
+def log(msg: str) -> None:
+    with _print_lock:
+        print(msg, flush=True)
 
 
 def load_credentials():
@@ -66,14 +84,62 @@ class InstrumentUnavailable(Exception):
     pass
 
 
-def fetch_month(client, instruments, inst, start, end, sleep_s):
+class RateLimiter:
+    """Global request pacing + shared cooldown across all workers.
+
+    wait() reserves the next request slot at least min_interval after
+    the previous one (across every thread), and blocks while a
+    rate-limit cooldown is active. penalize() starts/extends that
+    cooldown so one worker's 429 pauses everyone, not just itself.
+    """
+
+    def __init__(self, min_interval: float = 0.05):
+        self.min_interval = max(0.0, min_interval)
+        self._lock = threading.Lock()
+        self._next_slot = 0.0
+        self._cooldown_until = 0.0
+
+    def wait(self) -> None:
+        with self._lock:
+            start = max(time.monotonic(), self._next_slot,
+                        self._cooldown_until)
+            self._next_slot = start + self.min_interval
+        while True:
+            delay = start - time.monotonic()
+            if delay > 0:
+                time.sleep(delay)
+            with self._lock:
+                if time.monotonic() >= self._cooldown_until:
+                    return
+                # Cooldown was extended while we slept: reserve a
+                # fresh slot after it (once, not per wake-up).
+                start = max(self._cooldown_until, self._next_slot)
+                self._next_slot = start + self.min_interval
+
+    def penalize(self, seconds: float) -> None:
+        with self._lock:
+            self._cooldown_until = max(
+                self._cooldown_until, time.monotonic() + seconds)
+
+
+def _is_rate_limited(msg: str) -> bool:
+    return any(k in msg for k in (
+        "429", "rate limit", "rate_limit", "too many requests",
+        "insufficient authorization"))
+
+
+def fetch_month(client, instruments, inst, start, end, sleep_s,
+                limiter: RateLimiter | None = None):
     cursor = datetime(start.year, start.month, 1, tzinfo=timezone.utc)
     end_dt = datetime(end.year, end.month, 1, tzinfo=timezone.utc)
     rows, seen = [], set()
     while cursor < end_dt:
         params = {"granularity": "M1", "price": "M", "count": 5000,
                   "from": cursor.strftime("%Y-%m-%dT%H:%M:%SZ")}
-        for attempt in range(4):
+        candles = None
+        for attempt in range(8):
+            if limiter is not None:
+                limiter.wait()
             try:
                 req = instruments.InstrumentsCandles(
                     instrument=inst, params=params)
@@ -82,13 +148,26 @@ def fetch_month(client, instruments, inst, start, end, sleep_s):
                 break
             except Exception as exc:
                 msg = str(exc).lower()
+                if _is_rate_limited(msg):
+                    if attempt == 7:
+                        raise
+                    wait = min(300.0, 5.0 * (2 ** attempt)) \
+                        + random.uniform(0, 2)
+                    log(f"  [{inst}] rate limited; shared cooldown "
+                        f"{wait:.0f}s ({exc!r})")
+                    if limiter is not None:
+                        limiter.penalize(wait)
+                    else:
+                        time.sleep(wait)
+                    continue
                 if any(k in msg for k in ("instrument", "invalid",
                                           "not found", "404")):
                     raise InstrumentUnavailable(str(exc)) from exc
-                if attempt == 3:
+                if attempt >= 3:
                     raise
-                wait = min(60.0, (2 ** attempt) * 2.0)
-                print(f"  retry in {wait:.0f}s ({exc!r})", file=sys.stderr)
+                wait = min(60.0, (2 ** attempt) * 2.0) \
+                    + random.uniform(0, 1)
+                log(f"  [{inst}] retry in {wait:.0f}s ({exc!r})")
                 time.sleep(wait)
         if not candles:
             break
@@ -123,7 +202,8 @@ def trim_uncheckpointed(csv_path: Path, first_open: date) -> int:
 
     Rows flush before the checkpoint saves, so a crash in between
     leaves a partial/duplicated month; dropping it and re-fetching
-    whole is the blind repair. Returns rows dropped.
+    whole is the blind repair. Returns rows dropped. Safe in parallel:
+    each instrument owns its CSV (and therefore its .tmp) outright.
     """
     if not csv_path.exists():
         return 0
@@ -143,18 +223,113 @@ def trim_uncheckpointed(csv_path: Path, first_open: date) -> int:
     return dropped
 
 
+class Checkpoint:
+    """Thread-safe shared checkpoint, written atomically under a lock."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self._lock = threading.Lock()
+        state = json.loads(path.read_text()) if path.exists() else {}
+        self.done = set(state.get("done", []))
+        self.unavailable = set(state.get("unavailable", []))
+
+    def _save_locked(self) -> None:
+        tmp = self.path.with_name(
+            f"{self.path.name}.{os.getpid()}."
+            f"{threading.get_ident()}.tmp")
+        tmp.write_text(json.dumps(
+            {"done": sorted(self.done),
+             "unavailable": sorted(self.unavailable)}, indent=1))
+        os.replace(tmp, self.path)
+
+    def is_done(self, tag: str) -> bool:
+        with self._lock:
+            return tag in self.done
+
+    def is_unavailable(self, inst: str) -> bool:
+        with self._lock:
+            return inst in self.unavailable
+
+    def mark_done(self, tag: str) -> None:
+        with self._lock:
+            self.done.add(tag)
+            self._save_locked()
+
+    def mark_unavailable(self, inst: str) -> None:
+        with self._lock:
+            self.unavailable.add(inst)
+            self._save_locked()
+
+
+def download_instrument(inst, client_factory, instruments, checkpoint,
+                        out_dir: Path, chunks, sleep_s, limiter) -> str:
+    """Download one instrument end-to-end. Returns a status string:
+    'done', 'unavailable', or 'failed: ...'. Runs in a worker thread;
+    owns its client and CSV, shares only checkpoint + limiter."""
+    if checkpoint.is_unavailable(inst):
+        log(f"{inst}: recorded unavailable, skipping")
+        return "unavailable"
+    csv_path = out_dir / f"{inst}_M1_2010_to_2024.csv"
+    first_open = next((s for s, _e in chunks
+                       if not checkpoint.is_done(
+                           f"{inst}:{s.isoformat()}")), None)
+    if first_open is not None:
+        dropped = trim_uncheckpointed(csv_path, first_open)
+        if dropped:
+            log(f"{inst}: dropping {dropped} uncheckpointed rows "
+                f"from {first_open} (crash/resume guard)")
+    client = client_factory()
+    new_file = not csv_path.exists()
+    try:
+        with csv_path.open("a") as fh:
+            if new_file:
+                fh.write("time,open,high,low,close,volume\n")
+            for start, end in chunks:
+                tag = f"{inst}:{start.isoformat()}"
+                if checkpoint.is_done(tag):
+                    continue
+                rows = fetch_month(client, instruments, inst,
+                                   start, end, sleep_s, limiter)
+                for r in rows:
+                    fh.write(",".join(map(str, r)) + "\n")
+                fh.flush()
+                os.fsync(fh.fileno())
+                checkpoint.mark_done(tag)
+                log(f"[{inst} {start:%Y-%m}] {len(rows)} bars")
+    except InstrumentUnavailable as exc:
+        checkpoint.mark_unavailable(inst)
+        log(f"{inst}: UNAVAILABLE ({exc}); recorded, continuing")
+        return "unavailable"
+    except Exception as exc:  # keep other instruments going
+        log(f"{inst}: FAILED ({exc!r}); re-run to resume this one")
+        return f"failed: {exc!r}"
+    log(f"{inst} done -> {csv_path}")
+    return "done"
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--instruments", default=",".join(CROSSES))
     p.add_argument("--out-dir", default=".")
     p.add_argument("--checkpoint", default="crosses_download_checkpoint.json")
-    p.add_argument("--sleep", type=float, default=0.25)
+    p.add_argument("--workers", type=int, default=4,
+                   help="instruments downloaded in parallel (default 4; "
+                        "1 = sequential)")
+    p.add_argument("--sleep", type=float, default=0.25,
+                   help="per-worker pause between pages, seconds")
+    p.add_argument("--min-interval", type=float, default=0.05,
+                   help="global minimum seconds between requests "
+                        "across all workers (rate-limit pacing)")
     p.add_argument("--dry-run", action="store_true")
     args = p.parse_args(argv)
+    if args.workers < 1:
+        p.error("--workers must be >= 1")
     insts = [s.strip() for s in args.instruments.split(",") if s.strip()]
     chunks = list(month_chunks())
+    workers = min(args.workers, len(insts)) if insts else 1
     print(f"{len(insts)} FX crosses x {len(chunks)} months, M1 mid "
-          f"{START}..{END} exclusive, practice only")
+          f"{START}..{END} exclusive, practice only, "
+          f"{workers} worker(s)")
     if args.dry_run:
         for inst in insts:
             print(f"  {inst} -> {inst}_M1_2010_to_2024.csv")
@@ -167,59 +342,33 @@ def main(argv=None) -> int:
         raise SystemExit("pip install oandapyV20 (run with `python`, "
                          "the Anaconda interpreter)") from exc
     key, _acct = load_credentials()
-    client = oandapyV20.API(access_token=key, environment="practice")
-    ckpt_path = Path(args.checkpoint)
-    state = json.loads(ckpt_path.read_text()) if ckpt_path.exists() else {}
-    done = set(state.get("done", []))
-    unavailable = set(state.get("unavailable", []))
 
-    def save():
-        tmp = ckpt_path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(
-            {"done": sorted(done), "unavailable": sorted(unavailable)},
-            indent=1))
-        os.replace(tmp, ckpt_path)
+    def client_factory():
+        # One client per worker thread; never share across threads.
+        return oandapyV20.API(access_token=key, environment="practice")
 
+    checkpoint = Checkpoint(Path(args.checkpoint))
+    limiter = RateLimiter(args.min_interval)
     out_dir = Path(args.out_dir)
-    for inst in insts:
-        if inst in unavailable:
-            print(f"{inst}: recorded unavailable, skipping")
-            continue
-        csv_path = out_dir / f"{inst}_M1_2010_to_2024.csv"
-        first_open = next((s for s, _e in chunks
-                           if f"{inst}:{s.isoformat()}" not in done), None)
-        if first_open is not None:
-            dropped = trim_uncheckpointed(csv_path, first_open)
-            if dropped:
-                print(f"{inst}: dropping {dropped} uncheckpointed rows "
-                      f"from {first_open} (crash/resume guard)")
-        new_file = not csv_path.exists()
-        try:
-            with csv_path.open("a") as fh:
-                if new_file:
-                    fh.write("time,open,high,low,close,volume\n")
-                for start, end in chunks:
-                    tag = f"{inst}:{start.isoformat()}"
-                    if tag in done:
-                        continue
-                    rows = fetch_month(client, instruments, inst,
-                                       start, end, args.sleep)
-                    for r in rows:
-                        fh.write(",".join(map(str, r)) + "\n")
-                    fh.flush()
-                    os.fsync(fh.fileno())
-                    done.add(tag)
-                    save()
-                    print(f"[{inst} {start:%Y-%m}] {len(rows)} bars")
-        except InstrumentUnavailable as exc:
-            unavailable.add(inst)
-            save()
-            print(f"{inst}: UNAVAILABLE ({exc}); recorded, continuing")
-            continue
-        print(f"{inst} done -> {csv_path}")
+    statuses: dict[str, str] = {}
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        futures = {
+            pool.submit(download_instrument, inst, client_factory,
+                        instruments, checkpoint, out_dir, chunks,
+                        args.sleep, limiter): inst
+            for inst in insts}
+        for fut in as_completed(futures):
+            statuses[futures[fut]] = fut.result()
+    failed = [i for i, s in statuses.items() if s.startswith("failed")]
+    done = sum(s == "done" for s in statuses.values())
+    unavail = sum(s == "unavailable" for s in statuses.values())
+    print(f"finished: {done} done, {unavail} unavailable, "
+          f"{len(failed)} failed"
+          + (f" ({', '.join(sorted(failed))}; re-run to resume)"
+             if failed else ""))
     print("CSVs stay local/gitignored. Downloaded crosses remain "
           "untouched until a pre-registered study audits them blind.")
-    return 0
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
