@@ -20,6 +20,7 @@ import argparse
 import json
 import statistics
 import sys
+import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -64,7 +65,16 @@ def median_atr(bars):
 
 
 def calibrate_spread_ba(inst, assumed):
-    """Median Sunday-evening (NY) BA spread, sampled 2019-2024."""
+    """Median Sunday-evening (NY) BA spread, sampled 2019-2024.
+
+    Paginates each 14-day window: a single count=5000 M1 request only
+    spans ~3.5 trading days, so the unpaginated version sampled at
+    most the first Sunday evening of each window (and none in 3 of
+    24 windows) instead of the stated first 14 days.
+    Returns (spread, n, source, verified). verified=False means the
+    spread is an unverified placeholder and the commodity must not
+    pass the audit on it.
+    """
     import oandapyV20
     import oandapyV20.endpoints.instruments as instruments
     from download_commodities import load_credentials, parse_ts
@@ -74,25 +84,42 @@ def calibrate_spread_ba(inst, assumed):
     for year in range(2019, 2025):
         for month in (1, 4, 7, 10):
             start = datetime(year, month, 1, tzinfo=timezone.utc)
-            params = {"granularity": "M1", "price": "BA", "count": 5000,
-                      "from": start.strftime("%Y-%m-%dT%H:%M:%SZ")}
-            req = instruments.InstrumentsCandles(
-                instrument=inst, params=params)
-            client.request(req)
-            for c in req.response.get("candles", []):
-                if not c.get("complete", True):
-                    continue
-                ts = parse_ts(c["time"])
-                if ts >= start + timedelta(days=14):
-                    continue
-                ny = ts.astimezone(cc.NY)
-                if ny.weekday() == 6 and ny.hour >= 17:
-                    spreads.append(float(c["ask"]["c"])
-                                   - float(c["bid"]["c"]))
+            end = start + timedelta(days=14)
+            cursor = start
+            while cursor < end:
+                params = {"granularity": "M1", "price": "BA",
+                          "count": 5000,
+                          "from": cursor.strftime("%Y-%m-%dT%H:%M:%SZ")}
+                req = instruments.InstrumentsCandles(
+                    instrument=inst, params=params)
+                client.request(req)
+                time.sleep(0.1)  # ~120 BA requests/instrument now
+                candles = req.response.get("candles", [])
+                if not candles:
+                    break
+                last = None
+                for c in candles:
+                    ts = parse_ts(c["time"])
+                    if ts >= end:
+                        continue
+                    last = ts
+                    if not c.get("complete", True):
+                        continue
+                    ny = ts.astimezone(cc.NY)
+                    if ny.weekday() == 6 and ny.hour >= 17:
+                        spreads.append(float(c["ask"]["c"])
+                                       - float(c["bid"]["c"]))
+                if last is None:
+                    break
+                nxt = last + timedelta(minutes=1)
+                if nxt <= cursor:
+                    break
+                cursor = nxt
     if len(spreads) < 500:
-        return assumed, len(spreads), "assumed_insufficient_ba"
+        return assumed, len(spreads), "assumed_insufficient_ba", False
     median = statistics.median(spreads)
-    return max(assumed, median), len(spreads), "ba_sunday_median_raise_only"
+    return (max(assumed, median), len(spreads),
+            "ba_sunday_median_raise_only", True)
 
 
 def main(argv=None) -> int:
@@ -126,14 +153,22 @@ def main(argv=None) -> int:
         coverage, weekends = weekend_coverage(bars)
         atr = median_atr(bars)
         if args.no_network:
-            spread, n_ba, src = assumed, 0, "assumed_no_network"
+            spread, n_ba, src, verified = assumed, 0, "assumed_no_network", True
         else:
             try:
-                spread, n_ba, src = calibrate_spread_ba(inst, assumed)
+                spread, n_ba, src, verified = calibrate_spread_ba(
+                    inst, assumed)
             except Exception as exc:
-                spread, n_ba, src = assumed, 0, f"assumed_ba_failed:{exc!r}"
+                spread, n_ba, verified = assumed, 0, False
+                src = f"assumed_ba_failed:{exc!r}"
         spread_atr = spread / atr if atr else None
         reasons = []
+        if not verified:
+            # Preregistration: spread is the Sunday-evening BA median,
+            # raise-only vs assumed. An unverified placeholder (e.g.
+            # ags quoted in cents, where the assumed dollar spread
+            # would understate costs ~100x) cannot pass this gate.
+            reasons.append(f"spread unverified ({src}, n_ba={n_ba})")
         if years < MIN_YEARS:
             reasons.append(f"history {years:.1f}y < {MIN_YEARS}y")
         if coverage < MIN_WEEKEND_COVERAGE:

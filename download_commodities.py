@@ -132,9 +132,13 @@ def main(argv=None) -> int:
     unavailable = set(state.get("unavailable", []))
 
     def save():
-        ckpt_path.write_text(json.dumps(
+        # Atomic: a crash mid-write must not corrupt the checkpoint
+        # and strand a multi-hour download.
+        tmp = ckpt_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(
             {"done": sorted(done), "unavailable": sorted(unavailable)},
             indent=1))
+        os.replace(tmp, ckpt_path)
 
     out_dir = Path(args.out_dir)
     for inst in insts:
@@ -142,6 +146,29 @@ def main(argv=None) -> int:
             print(f"{inst}: recorded unavailable, skipping")
             continue
         csv_path = out_dir / f"{inst}_M1_2010_to_2024.csv"
+        # Resume guard: rows are flushed before the checkpoint saves,
+        # so a crash in between leaves a partial/duplicated month in
+        # the CSV that load_m1 would (correctly) reject, stranding
+        # the download. Blind repair: drop rows at/after the first
+        # not-yet-checkpointed month; that month is re-fetched whole.
+        first_open = next((s for s, _e in chunks
+                           if f"{inst}:{s.isoformat()}" not in done), None)
+        if first_open is not None and csv_path.exists():
+            cutoff = f"{first_open.isoformat()}T00:00:00"
+            tmp = csv_path.with_suffix(".csv.tmp")
+            dropped = 0
+            with csv_path.open() as src, tmp.open("w") as dst:
+                for ln in src:
+                    if ln.startswith("time,") or ln[:19] < cutoff:
+                        dst.write(ln)
+                    else:
+                        dropped += 1
+            if dropped:
+                print(f"{inst}: dropping {dropped} uncheckpointed "
+                      f"rows from {first_open} (crash/resume guard)")
+                os.replace(tmp, csv_path)
+            else:
+                tmp.unlink()
         new_file = not csv_path.exists()
         try:
             with csv_path.open("a") as fh:
@@ -156,6 +183,7 @@ def main(argv=None) -> int:
                     for r in rows:
                         fh.write(",".join(map(str, r)) + "\n")
                     fh.flush()
+                    os.fsync(fh.fileno())
                     done.add(tag)
                     save()
                     print(f"[{inst} {start:%Y-%m}] {len(rows)} bars")
